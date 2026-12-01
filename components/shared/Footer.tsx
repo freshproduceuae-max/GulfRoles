@@ -221,7 +221,7 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
                 <p className="text-sm text-gray-400">
                   © {currentYear} JobBrowser. All rights reserved.
                 </p>
-                <p className="text-sm text-gray-400">Operated by P. John Ampalakattu, India</p>
+                <p className="text-sm text-gray-400">Operated from India</p>
                 {amazonTag() ? <p className="text-xs text-gray-500 mt-1">{AMAZON_DISCLOSURE}</p> : null}
               </div>
 
