@@ -3,6 +3,7 @@ import Link from 'next/link';
 import HomeSearch from '@/components/seeker/HomeSearch';
 import AlertSignup from '@/components/seeker/AlertSignup';
 import AdSlot from '@/components/monetization/AdSlot';
+import DeskEssentials from '@/components/monetization/DeskEssentials';
 import JobCard from '@/components/job/JobCard';
 import { type PublicJob } from '@/lib/jobs';
 import { REGION_LIST, type RegionInfo } from '@/lib/regions';
@@ -92,6 +93,14 @@ export function HomeView({ region, jobs }: { region?: RegionInfo; jobs: PublicJo
           )}
         </div>
       </section>
+
+      {region ? null : (
+        <section className="px-4 sm:px-6 lg:px-8 pb-4">
+          <div className="max-w-6xl mx-auto">
+            <DeskEssentials />
+          </div>
+        </section>
+      )}
 
       <section id="job-alerts" className="px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-xl mx-auto">

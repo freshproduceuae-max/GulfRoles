@@ -74,7 +74,16 @@ const nextConfig = {
           },
           {
             key: 'Cache-Control',
-            value: 'public, s-maxage=604800',
+            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/jobs/:id',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
           },
         ],
       },

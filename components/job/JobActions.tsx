@@ -10,7 +10,7 @@ interface JobActionsProps {
   affiliate?: 'careerjet' | 'jooble';
 }
 
-const JobActions: React.FC<JobActionsProps> = ({ job, onApplyClick, affiliate = 'careerjet' }) => {
+const JobActions: React.FC<JobActionsProps> = ({ job, onApplyClick }) => {
   const [isSaved, setIsSaved] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
@@ -86,10 +86,8 @@ const JobActions: React.FC<JobActionsProps> = ({ job, onApplyClick, affiliate = 
 
     // Track click and redirect to affiliate URL
     try {
-      const affiliateUrl = `/api/affiliate/click?job=${job.id}&network=${affiliate}&title=${encodeURIComponent(
-        job.title
-      )}`;
-      window.location.href = affiliateUrl;
+      const affiliateUrl = `/api/out/${job.id}`;
+      window.open(affiliateUrl, '_blank', 'noopener');
     } catch (error) {
       console.error('Failed to redirect to affiliate click tracker:', error);
       // Fallback: just call the callback

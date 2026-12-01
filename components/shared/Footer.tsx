@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import AlertSignup from '@/components/seeker/AlertSignup';
+import { AMAZON_DISCLOSURE, amazonTag } from '@/components/monetization/DeskEssentials';
 
 export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
   showSocial?: boolean;
@@ -216,9 +217,13 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(
 
             {/* Footer Bottom */}
             <div className="pt-8 sm:pt-12 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-sm text-gray-400 text-center sm:text-left">
-                © {currentYear} JobBrowser. All rights reserved.
-              </p>
+              <div className="text-center sm:text-left">
+                <p className="text-sm text-gray-400">
+                  © {currentYear} JobBrowser. All rights reserved.
+                </p>
+                <p className="text-sm text-gray-400">Operated from India</p>
+                {amazonTag() ? <p className="text-xs text-gray-500 mt-1">{AMAZON_DISCLOSURE}</p> : null}
+              </div>
 
               {/* Bottom Links */}
               <div className="flex flex-wrap gap-6 justify-center sm:justify-end">

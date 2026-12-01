@@ -1,14 +1,15 @@
+import React from 'react';
+
 const ITEMS = [
-  { name: 'Laptop table', query: 'laptop table' },
-  { name: 'Laptop stand', query: 'laptop stand' },
-  { name: 'Phone stand', query: 'phone stand' },
-  { name: 'Journal', query: 'journal notebook' },
-  { name: 'Pens', query: 'pens' },
-  { name: 'Document folder', query: 'document folder' },
+  { name: 'Laptop bag', query: 'laptop bag' },
+  { name: 'Noise-cancelling headphones', query: 'noise cancelling headphones' },
+  { name: 'Interview and resume books', query: 'interview resume books' },
   { name: 'Webcam', query: 'webcam' },
-  { name: 'Desk lamp', query: 'desk lamp' },
+  { name: 'Ergonomic desk items', query: 'ergonomic desk accessories' },
   { name: 'Power bank', query: 'power bank' },
 ] as const;
+
+export const AMAZON_DISCLOSURE = 'As an Amazon Associate we earn from qualifying purchases.';
 
 export function amazonSearchUrl(query: string, tag?: string | null): string {
   const url = new URL('https://www.amazon.in/s');
@@ -24,13 +25,14 @@ export function amazonTag(): string {
 
 export default function DeskEssentials({ compact = false }: { compact?: boolean }) {
   const tag = amazonTag();
+  if (!tag) return null;
   return (
-    <aside className={compact ? 'mt-6 text-sm' : 'mt-10 text-sm'} aria-label="Work-from-desk essentials">
+    <aside className={compact ? 'mt-6 text-sm' : 'mt-10 text-sm'} aria-label="Job seeker essentials">
       <h2 className={compact ? 'font-semibold text-gray-900 dark:text-white mb-2' : 'text-xl font-bold text-gray-900 dark:text-white mb-3'}>
-        Work-from-desk essentials
+        Job seeker essentials
       </h2>
       <p className="text-gray-600 dark:text-gray-400 mb-3">
-        Useful things for a desk at home. These are Amazon.in searches, not job requirements.
+        Popular items for interviews and a work desk. These are Amazon.in searches, not job requirements.
       </p>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {ITEMS.map((item) => (
@@ -38,7 +40,7 @@ export default function DeskEssentials({ compact = false }: { compact?: boolean 
             <a
               href={amazonSearchUrl(item.query, tag)}
               target="_blank"
-              rel="sponsored nofollow noopener"
+              rel="nofollow sponsored noopener"
               className="text-primary-700 dark:text-primary-300 underline"
             >
               {item.name}
@@ -46,9 +48,7 @@ export default function DeskEssentials({ compact = false }: { compact?: boolean 
           </li>
         ))}
       </ul>
-      {tag ? (
-        <p className="mt-3 text-xs text-gray-500">As an Amazon Associate we may earn from qualifying purchases.</p>
-      ) : null}
+      <p className="mt-3 text-xs text-gray-500">{AMAZON_DISCLOSURE}</p>
     </aside>
   );
 }

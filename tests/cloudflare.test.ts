@@ -21,6 +21,9 @@ test('workers crons call the same routes as Vercel', () => {
   assert.doesNotMatch(config, /RESEND_API_KEY/);
   assert.doesNotMatch(config, /r2_buckets/);
   assert.match(config, /0 5 \* \* \*/);
+  const vercel = fs.readFileSync('vercel.json', 'utf8');
+  assert.doesNotMatch(vercel, /crons/);
+  assert.match(fs.readFileSync('wrangler.jsonc', 'utf8'), /0 16 \* \* \*/);
 });
 
 test('Cloudflare uses one database connection per request', () => {

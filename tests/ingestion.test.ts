@@ -75,7 +75,8 @@ test('mappers drop listings that have no apply URL', () => {
     uae
   );
   assert.ok(job);
-  assert.equal(job?.source, 'jooble');
+  assert.equal(job?.sourceUrl, 'https://jooble.org/desc/9');
+  assert.equal(job?.applyUrl, 'https://jooble.org/desc/9');
   assert.equal(job?.description, 'Month-end close');
   assert.equal(job?.salaryPeriod, 'MONTH');
 });

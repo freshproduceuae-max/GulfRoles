@@ -45,4 +45,10 @@ test('public pages do not render the owner or admin address', () => {
   const sender = fs.readFileSync(path.join(process.cwd(), 'lib/email.ts'), 'utf8');
   assert.match(sender, /api\.resend\.com\/emails/);
   assert.match(sender, /noreply@jobbrowser\.app/);
+  const footer = fs.readFileSync(path.join(process.cwd(), 'components/shared/Footer.tsx'), 'utf8');
+  const notice = fs.readFileSync(path.join(process.cwd(), 'components/content/StaticPage.tsx'), 'utf8');
+  assert.match(footer, /Operated from India/);
+  assert.doesNotMatch(footer, /Ampalakattu/);
+  assert.match(notice, /operated from India/);
+  assert.doesNotMatch(notice, /Ampalakattu/);
 });
