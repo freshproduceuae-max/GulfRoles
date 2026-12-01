@@ -2,6 +2,7 @@ import type { FetchLike } from '../ingestion/sources';
 import type { Queryable } from '../ingestion/db-types';
 import { upsertListings } from '../ingestion/run';
 import { enabledFeedIds, fetchHimalayas, fetchJobicy, fetchOptInBoard, fetchRemoteOk, fetchRemotive, type OptInBoard } from './adapters';
+import { budgetedFetch, isBudgetError, type SubrequestBudget } from '../workers/budget';
 
 export interface LegalIngestReport {
   boards: Array<{ vendor: string; board: string; count?: number; error?: string }>;
@@ -11,8 +12,9 @@ export interface LegalIngestReport {
 export async function ingestLicensedSources(options: {
   db: Queryable;
   fetchImpl?: FetchLike;
+  budget?: SubrequestBudget;
 }): Promise<LegalIngestReport> {
-  const fetchImpl = options.fetchImpl || fetch;
+  const fetchImpl = budgetedFetch(options.fetchImpl || fetch, options.budget);
   const report: LegalIngestReport = { boards: [], feeds: [] };
 
   let boards: OptInBoard[] = [];
@@ -34,6 +36,7 @@ export async function ingestLicensedSources(options: {
       region: row.region,
     }));
   } catch (error) {
+    if (isBudgetError(error)) throw error;
     report.boards.push({
       vendor: 'ats',
       board: '*',
@@ -41,12 +44,16 @@ export async function ingestLicensedSources(options: {
     });
   }
 
-  for (const board of boards.slice(0, 20)) {
+  for (const board of boards.slice(0, 8)) {
     try {
       const listings = await fetchOptInBoard(board, fetchImpl);
       if (listings.length) await upsertListings(options.db, listings);
       report.boards.push({ vendor: board.vendor, board: board.boardToken, count: listings.length });
     } catch (error) {
+      if (isBudgetError(error)) {
+        report.boards.push({ vendor: board.vendor, board: board.boardToken, error: 'subrequest budget' });
+        break;
+      }
       report.boards.push({
         vendor: board.vendor,
         board: board.boardToken,
@@ -70,6 +77,14 @@ export async function ingestLicensedSources(options: {
       if (listings.length) await upsertListings(options.db, listings);
       report.feeds.push({ id: feedId, count: listings.length });
     } catch (error) {
+      if (isBudgetError(error)) {
+        report.feeds.push({ id: feedId, skipped: 'subrequest budget' });
+        for (const rest of enabledFeedIds()) {
+          if (report.feeds.some((feed) => feed.id === rest)) continue;
+          report.feeds.push({ id: rest, skipped: 'subrequest budget' });
+        }
+        break;
+      }
       report.feeds.push({
         id: feedId,
         error: error instanceof Error ? error.message : 'Feed fetch failed',
