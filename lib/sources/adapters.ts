@@ -62,12 +62,13 @@ function listingFrom(input: {
   companyName: string;
   location: string;
   regionHint?: string | null;
+  regionOverride?: DbRegion;
   applyUrl: string;
   jobType?: string;
   postedAt?: string | null;
 }): NormalizedListing | null {
   if (!input.applyUrl || isBlockedIngestUrl(input.applyUrl)) return null;
-  const region = resolveRegion(input.location, input.regionHint);
+  const region = input.regionOverride || resolveRegion(input.location, input.regionHint);
   if (!region) return null;
   const policy = policyFor(input.source);
   const row = finalizeListing({
@@ -320,8 +321,78 @@ export async function fetchOptInBoard(board: OptInBoard, fetchImpl: FetchLike): 
   return [];
 }
 
+function feedPostedAt(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const ms = value > 1_000_000_000_000 ? value : value * 1000;
+    return new Date(ms).toISOString();
+  }
+  if (typeof value === 'string' && value.trim()) return value;
+  return null;
+}
+
+export function mapHimalayasJob(raw: Record<string, unknown>): NormalizedListing | null {
+  const restrictions = Array.isArray(raw.locationRestrictions)
+    ? raw.locationRestrictions.map((item) => String(item)).filter(Boolean)
+    : [];
+  const location = restrictions.join(', ') || 'Remote';
+  return listingFrom({
+    source: 'himalayas',
+    externalId: String(raw.guid || raw.applicationLink || ''),
+    title: String(raw.title || ''),
+    description: String(raw.description || raw.excerpt || ''),
+    companyName: String(raw.companyName || 'Himalayas employer'),
+    location,
+    regionOverride: resolveRegion(location) || 'Remote',
+    applyUrl: String(raw.applicationLink || ''),
+    jobType: String(raw.employmentType || ''),
+    postedAt: feedPostedAt(raw.pubDate),
+  });
+}
+
+export function mapJobicyJob(raw: Record<string, unknown>): NormalizedListing | null {
+  const types = Array.isArray(raw.jobType) ? raw.jobType.map((item) => String(item)).join(' ') : String(raw.jobType || '');
+  const location = String(raw.jobGeo || 'Remote');
+  return listingFrom({
+    source: 'jobicy',
+    externalId: String(raw.id || raw.url || ''),
+    title: String(raw.jobTitle || ''),
+    description: String(raw.jobDescription || raw.jobExcerpt || ''),
+    companyName: String(raw.companyName || 'Jobicy employer'),
+    location,
+    regionOverride: resolveRegion(location) || 'Remote',
+    applyUrl: String(raw.url || ''),
+    jobType: types,
+    postedAt: feedPostedAt(raw.pubDate),
+  });
+}
+
+export async function fetchHimalayas(fetchImpl: FetchLike): Promise<NormalizedListing[]> {
+  const response = await fetchImpl('https://himalayas.app/jobs/api?limit=20', {
+    headers: { Accept: 'application/json', 'User-Agent': 'JobBrowser/1.0 (https://jobbrowser.app)' },
+  });
+  if (!response.ok) throw new Error(`Himalayas returned HTTP ${response.status}`);
+  const body = (await readJson(response)) as { jobs?: Record<string, unknown>[] };
+  return (body.jobs || [])
+    .map(mapHimalayasJob)
+    .filter((job): job is NormalizedListing => job !== null)
+    .slice(0, PER_BOARD_CAP);
+}
+
+export async function fetchJobicy(fetchImpl: FetchLike): Promise<NormalizedListing[]> {
+  const response = await fetchImpl('https://jobicy.com/api/v2/remote-jobs?count=20', {
+    headers: { Accept: 'application/json', 'User-Agent': 'JobBrowser/1.0 (https://jobbrowser.app)' },
+  });
+  if (!response.ok) throw new Error(`Jobicy returned HTTP ${response.status}`);
+  const body = (await readJson(response)) as { jobs?: Record<string, unknown>[] };
+  return (body.jobs || [])
+    .map(mapJobicyJob)
+    .filter((job): job is NormalizedListing => job !== null)
+    .slice(0, PER_BOARD_CAP);
+}
+
 export function enabledFeedIds(): string[] {
-  const raw = (process.env.LEGAL_FEEDS ?? 'remoteok,remotive').trim().toLowerCase();
+  const raw = (process.env.LEGAL_FEEDS ?? 'remoteok,remotive,himalayas,jobicy').trim().toLowerCase();
   if (!raw || raw === 'none') return [];
-  return raw.split(',').map((item) => item.trim()).filter((item) => item === 'remoteok' || item === 'remotive');
+  const allowed = new Set(['remoteok', 'remotive', 'himalayas', 'jobicy']);
+  return raw.split(',').map((item) => item.trim()).filter((item) => allowed.has(item));
 }

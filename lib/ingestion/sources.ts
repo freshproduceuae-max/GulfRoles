@@ -1,4 +1,5 @@
 import type { RegionInfo } from '../regions';
+import { regionBySlug } from '../regions';
 import {
   externalId,
   finalizeListing,
@@ -237,34 +238,109 @@ export async function fetchCareerjet(
   }
 }
 
+/** Each Jooble key allows 100 requests per day. Crons can run twice. Stay far under that. */
+export const JOOBLE_MAX_CALLS_PER_KEY = 6;
+
+export const JOOBLE_AE_LOCATIONS = ['Dubai', 'Abu Dhabi', 'Sharjah'] as const;
+export const JOOBLE_IN_LOCATIONS = ['Bengaluru', 'Mumbai', 'Delhi NCR', 'Hyderabad', 'Chennai', 'Pune'] as const;
+
+export function joobleEndpoint(host: string, apiKey: string): string {
+  return `https://${host}/api/${encodeURIComponent(apiKey)}`;
+}
+
+interface JoobleMarket {
+  host: string;
+  apiKey: string;
+  region: RegionInfo;
+  locations: readonly string[];
+}
+
+export function joobleMarkets(env: NodeJS.ProcessEnv = process.env): JoobleMarket[] {
+  const markets: JoobleMarket[] = [];
+  const uae = regionBySlug('ae');
+  const india = regionBySlug('in');
+  const usa = regionBySlug('us');
+  if (env.JOOBLE_API_KEY_AE && uae) {
+    markets.push({ host: 'ae.jooble.org', apiKey: env.JOOBLE_API_KEY_AE, region: uae, locations: JOOBLE_AE_LOCATIONS });
+  }
+  if (env.JOOBLE_API_KEY_IN && india) {
+    markets.push({ host: 'in.jooble.org', apiKey: env.JOOBLE_API_KEY_IN, region: india, locations: JOOBLE_IN_LOCATIONS });
+  }
+  if (env.JOOBLE_API_KEY && usa) {
+    markets.push({ host: 'jooble.org', apiKey: env.JOOBLE_API_KEY, region: usa, locations: ['New York'] });
+  }
+  return markets;
+}
+
+async function postJooble(
+  market: JoobleMarket,
+  location: string,
+  keyword: string,
+  fetchImpl: FetchLike
+): Promise<NormalizedListing[]> {
+  const response = await fetchImpl(joobleEndpoint(market.host, market.apiKey), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keywords: keyword, location, page: '1' }),
+  });
+  if (!response.ok) throw new Error(`Jooble HTTP ${response.status}`);
+  const body = (await readJson(response)) as { jobs?: JoobleJob[] };
+  return (body.jobs || [])
+    .map((job) => mapJoobleJob(job, market.region))
+    .filter((job): job is NormalizedListing => job !== null);
+}
+
+/**
+ * One sweep per ingest run. UAE cities use the AE key, Indian cities the IN key.
+ * The US key is optional and is asked once. Each key is capped at JOOBLE_MAX_CALLS_PER_KEY.
+ */
+export async function fetchJoobleMarkets(keyword: string, fetchImpl: FetchLike): Promise<SourceFetchResult> {
+  const markets = joobleMarkets();
+  if (markets.length === 0) {
+    return {
+      source: 'jooble',
+      configured: false,
+      skippedReason: 'Set JOOBLE_API_KEY_AE, JOOBLE_API_KEY_IN, or JOOBLE_API_KEY',
+      listings: [],
+    };
+  }
+
+  const listings: NormalizedListing[] = [];
+  const errors: string[] = [];
+  for (const market of markets) {
+    const places = market.locations.slice(0, JOOBLE_MAX_CALLS_PER_KEY);
+    for (const location of places) {
+      try {
+        listings.push(...(await postJooble(market, location, keyword, fetchImpl)));
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : 'Jooble request failed');
+      }
+    }
+  }
+  return {
+    source: 'jooble',
+    configured: true,
+    listings,
+    error: errors[0],
+  };
+}
+
 export async function fetchJooble(
   region: RegionInfo,
   keyword: string,
   fetchImpl: FetchLike
 ): Promise<SourceFetchResult> {
-  const apiKey = process.env.JOOBLE_API_KEY;
-  if (!apiKey) {
+  const market = joobleMarkets().find((item) => item.region.db === region.db);
+  if (!market) {
     return {
       source: 'jooble',
       configured: false,
-      skippedReason: 'JOOBLE_API_KEY is not set',
+      skippedReason: `No Jooble key for ${region.db}`,
       listings: [],
     };
   }
-
   try {
-    const response = await fetchImpl(`https://jooble.org/api/${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keywords: keyword, location: region.location, page: '1' }),
-    });
-    if (!response.ok) {
-      return { source: 'jooble', configured: true, listings: [], error: `Jooble HTTP ${response.status}` };
-    }
-    const body = (await readJson(response)) as { jobs?: JoobleJob[] };
-    const listings = (body.jobs || [])
-      .map((job) => mapJoobleJob(job, region))
-      .filter((job): job is NormalizedListing => job !== null);
+    const listings = await postJooble(market, region.location, keyword, fetchImpl);
     return { source: 'jooble', configured: true, listings };
   } catch (error) {
     return {

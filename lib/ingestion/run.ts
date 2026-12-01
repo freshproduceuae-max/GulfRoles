@@ -2,7 +2,7 @@ import { screenListingContent } from '../moderation';
 import type { Queryable } from './db-types';
 import { dedupeKey, type NormalizedListing } from './normalize';
 import { planSlot } from './queries';
-import { fetchAdzuna, fetchCareerjet, fetchJooble, type FetchLike, type SourceFetchResult } from './sources';
+import { fetchAdzuna, fetchCareerjet, fetchJoobleMarkets, type FetchLike, type SourceFetchResult } from './sources';
 import { policyFor } from '../sources/policy';
 
 export interface ListingFlag {
@@ -189,7 +189,6 @@ export async function runIngestion(options: {
     const batch = await Promise.all([
       fetchAdzuna(slot.region, slot.keyword, fetchImpl),
       fetchCareerjet(slot.region, slot.keyword, fetchImpl),
-      fetchJooble(slot.region, slot.keyword, fetchImpl),
     ]);
     batch.forEach((item) => {
       sources.push(summarize(item));
@@ -198,6 +197,9 @@ export async function runIngestion(options: {
   }
 
   await writeCursor(options.db, cursor);
+  const jooble = await fetchJoobleMarkets(keyword || 'jobs', fetchImpl);
+  sources.push(summarize(jooble));
+  listings.push(...jooble.listings);
   const saved = listings.length ? await upsertListings(options.db, listings) : { inserted: 0, updated: 0, flagged: 0 };
 
   return {

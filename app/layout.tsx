@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
 import Script from 'next/script'
-import { isSitePublic } from '@/lib/site'
+import { appBaseUrl, isSitePublic } from '@/lib/site'
 import { Providers } from './providers'
 import './globals.css'
 
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   await headers()
   const sitePublic = isSitePublic()
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_BASE_URL || 'https://jobbrowser.app'),
+    metadataBase: new URL(appBaseUrl()),
     title: 'JobBrowser - Find Your Next Opportunity',
     description: 'Search jobs in the UAE, Saudi Arabia, India, Australia, and the United States.',
     keywords: ['jobs', 'careers', 'job search', 'employment', 'UAE jobs', 'Saudi jobs'],

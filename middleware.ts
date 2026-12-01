@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
-import { isSitePublic } from '@/lib/site';
+import { isSitePublic, canonicalHostRedirect } from '@/lib/site';
 
 function continueWithPath(request: NextRequest): NextResponse {
   const headers = new Headers(request.headers);
@@ -25,7 +25,11 @@ function withRobots(response: NextResponse, pathname: string): NextResponse {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const canonical = canonicalHostRedirect(request.headers.get('host'), pathname, search);
+  if (canonical) {
+    return NextResponse.redirect(canonical, 308);
+  }
 
   if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
     const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });

@@ -81,6 +81,7 @@ export function HomeView({ region, jobs }: { region?: RegionInfo; jobs: PublicJo
                   salary_currency={job.salary_currency || undefined}
                   job_type={job.job_type || undefined}
                   posted_at={job.posted_at}
+                  source={job.source}
                   region={job.region}
                   description={job.description}
                   employer_verified={job.employer_verified}

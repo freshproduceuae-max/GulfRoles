@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Button from '@/components/ui/Button';
 import ApplyModal from '@/components/seeker/ApplyModal';
 import AdSlot from '@/components/monetization/AdSlot';
+import DeskEssentials from '@/components/monetization/DeskEssentials';
+import { sourceCredit } from '@/lib/sources/policy';
 
 function leavesSite(source: string): boolean {
   return source !== 'direct';
@@ -42,6 +44,8 @@ const PARTNER_NAMES: Record<string, string> = {
   workable: 'the company careers page',
   remoteok: 'Remote OK',
   remotive: 'Remotive',
+  himalayas: 'Himalayas',
+  jobicy: 'Jobicy',
 };
 
 function SaveJobButton({ jobId }: { jobId: string }) {
@@ -144,6 +148,15 @@ export default function JobDetailView({ job }: { job: JobDetailProps }) {
               <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-4 text-sm text-amber-950">
                 <p className="font-medium mb-1">You apply on {partnerName}</p>
                 <p>{job.attribution || 'This listing is shown with the source’s permission.'}</p>
+                {sourceCredit(job.source) ? (
+                  <p className="mt-2">
+                    Jobs from{' '}
+                    <a href={sourceCredit(job.source)?.href} className="underline" target="_blank" rel="noopener noreferrer">
+                      {sourceCredit(job.source)?.label}
+                    </a>
+                    .
+                  </p>
+                ) : null}
                 {job.cpc_tracked ? (
                   <p className="mt-2">JobBrowser may earn a commission on this click. We do not send your CV or email, and we do not sell resumes.</p>
                 ) : (
@@ -184,6 +197,8 @@ export default function JobDetailView({ job }: { job: JobDetailProps }) {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Job description</h2>
             <div className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">{job.description}</div>
           </div>
+
+          <DeskEssentials />
 
           {job.culture_notes && (
             <div className="mb-8">

@@ -1,7 +1,7 @@
 import type { FetchLike } from '../ingestion/sources';
 import type { Queryable } from '../ingestion/db-types';
 import { upsertListings } from '../ingestion/run';
-import { enabledFeedIds, fetchOptInBoard, fetchRemoteOk, fetchRemotive, type OptInBoard } from './adapters';
+import { enabledFeedIds, fetchHimalayas, fetchJobicy, fetchOptInBoard, fetchRemoteOk, fetchRemotive, type OptInBoard } from './adapters';
 
 export interface LegalIngestReport {
   boards: Array<{ vendor: string; board: string; count?: number; error?: string }>;
@@ -55,9 +55,18 @@ export async function ingestLicensedSources(options: {
     }
   }
 
+  const feedFetchers = {
+    remoteok: fetchRemoteOk,
+    remotive: fetchRemotive,
+    himalayas: fetchHimalayas,
+    jobicy: fetchJobicy,
+  } as const;
+
   for (const feedId of enabledFeedIds()) {
+    const load = feedFetchers[feedId as keyof typeof feedFetchers];
+    if (!load) continue;
     try {
-      const listings = feedId === 'remoteok' ? await fetchRemoteOk(fetchImpl) : await fetchRemotive(fetchImpl);
+      const listings = await load(fetchImpl);
       if (listings.length) await upsertListings(options.db, listings);
       report.feeds.push({ id: feedId, count: listings.length });
     } catch (error) {

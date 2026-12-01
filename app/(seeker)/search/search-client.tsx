@@ -7,6 +7,7 @@ import JobCard from '@/components/job/JobCard';
 import Pagination from '@/components/ui/Pagination';
 import EmptyState from '@/components/ui/EmptyState';
 import AdSlot from '@/components/monetization/AdSlot';
+import DeskEssentials from '@/components/monetization/DeskEssentials';
 import Loading from '@/components/ui/Loading';
 import Button from '@/components/ui/Button';
 
@@ -119,6 +120,9 @@ export default function SearchPageClient() {
               region: searchParams.get('region') || undefined,
             }}
           />
+          <div className="px-4 pb-6">
+            <DeskEssentials compact />
+          </div>
         </div>
 
         <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8">
