@@ -89,6 +89,24 @@ const POLICIES: SourcePolicy[] = [
     redistributable: false,
   },
   {
+    id: 'jobicy',
+    kind: 'feed',
+    label: 'Jobicy',
+    attribution: 'Listing from Jobicy. JobBrowser credits Jobicy and links back to the original posting.',
+    googleJobs: false,
+    cpcTracked: false,
+    redistributable: false,
+  },
+  {
+    id: 'himalayas',
+    kind: 'feed',
+    label: 'Himalayas',
+    attribution: 'Listing from Himalayas. JobBrowser credits Himalayas and links back to the original posting.',
+    googleJobs: false,
+    cpcTracked: false,
+    redistributable: false,
+  },
+  {
     id: 'careerjet',
     kind: 'partner',
     label: 'Careerjet',
@@ -118,6 +136,23 @@ const POLICIES: SourcePolicy[] = [
 ];
 
 const BY_ID = new Map(POLICIES.map((policy) => [policy.id, policy]));
+
+export interface SourceCredit {
+  label: string;
+  href: string;
+}
+
+const CREDITS: Record<string, SourceCredit> = {
+  himalayas: { label: 'Himalayas', href: 'https://himalayas.app' },
+  jobicy: { label: 'Jobicy', href: 'https://jobicy.com' },
+  remotive: { label: 'Remotive', href: 'https://remotive.com' },
+  remoteok: { label: 'Remote OK', href: 'https://remoteok.com' },
+};
+
+export function sourceCredit(source: string | null | undefined): SourceCredit | null {
+  if (!source) return null;
+  return CREDITS[source.trim().toLowerCase()] || null;
+}
 
 export function policyFor(source: string | null | undefined): SourcePolicy {
   const id = (source || 'direct').trim().toLowerCase();

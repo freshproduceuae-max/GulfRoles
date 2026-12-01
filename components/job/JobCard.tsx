@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Job } from '@/lib/validation';
+import { sourceCredit } from '@/lib/sources/policy';
 const SOURCE_LABELS: Record<string, string> = {
   careerjet: 'Careerjet',
   jooble: 'Jooble',
@@ -11,6 +12,8 @@ const SOURCE_LABELS: Record<string, string> = {
   lever: 'Lever',
   ashby: 'Ashby',
   workable: 'Workable',
+  himalayas: 'Himalayas',
+  jobicy: 'Jobicy',
   remoteok: 'Remote OK',
   remotive: 'Remotive',
   direct: 'JobBrowser',
@@ -217,6 +220,18 @@ const JobCard: React.FC<JobCardProps> = ({
               {jobData.description}
             </p>
           )}
+          {(() => {
+            const credit = sourceCredit(source || job?.source);
+            if (!credit) return null;
+            return (
+              <p className="text-xs text-gray-500">
+                Jobs from{' '}
+                <a href={credit.href} className="underline" target="_blank" rel="noopener noreferrer">
+                  {credit.label}
+                </a>
+              </p>
+            );
+          })()}
         </div>
       </Link>
 

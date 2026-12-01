@@ -62,7 +62,7 @@ The ingestion code calls official publisher APIs and public ATS boards. It does 
 3. **Employer career boards.** After the magic-link sign-in, the employer opens `/employer/sources` and enters a public Greenhouse, Lever, Ashby, or Workable board name. The next `/api/cron/daily` run indexes roles whose location matches the region they picked. There is no fee and no recruitment seat.
 4. **Clicks.** `/admin/revenue` groups clicks by source. Dollar figures there are estimates for the three CPC partners only.
 
-Careerjet still needs `CAREERJET_AFFILIATE_ID` and the `CAREERJET_USER_IP` they approve. Jooble needs `JOOBLE_API_KEY`. Adzuna needs `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`, and only covers India, Australia, and the US.
+Jooble uses `JOOBLE_API_KEY_AE` for Dubai, Abu Dhabi, and Sharjah (`https://ae.jooble.org/api`), and `JOOBLE_API_KEY_IN` for Bengaluru, Mumbai, Delhi NCR, Hyderabad, Chennai, and Pune (`https://in.jooble.org/api`). Each key is limited to 100 requests a day, so one ingest asks at most 6 locations per key. `JOOBLE_API_KEY` is the optional US key. Set them as Worker secrets. Himalayas and Jobicy are free remote feeds in `LEGAL_FEEDS`. `NEXT_PUBLIC_AMAZON_TAG` is optional; leave it unset and the desk links have no affiliate tag. The public origin is `https://jobbrowser.app`. Set `SITE_PUBLIC=true` only when you want crawlers. Until then robots.txt disallows every path.
 
 When those keys are in `.env.local` and `DATABASE_URL` points at the hosted database, pull a first partner batch from your computer (this is not limited by the Vercel cron timeout):
 

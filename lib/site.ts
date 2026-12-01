@@ -23,12 +23,33 @@ export function robotsPolicy(baseUrl: string, sitePublic = isSitePublic()): Robo
   };
 }
 
+export const CANONICAL_ORIGIN = 'https://jobbrowser.app';
+
 export function appBaseUrl(): string {
   const raw =
     process.env.NEXT_PUBLIC_APP_BASE_URL ||
     process.env.NEXTAUTH_URL ||
-    'https://jobbrowser.app';
-  return raw.replace(/\/$/, '');
+    CANONICAL_ORIGIN;
+  return toCanonicalOrigin(raw.replace(/\/$/, ''));
+}
+
+/** www and the workers.dev host are aliases of the public site. Local and preview hosts stay as given. */
+export function toCanonicalOrigin(raw: string): string {
+  try {
+    const host = new URL(raw).hostname.toLowerCase();
+    if (host === 'jobbrowser.app' || host === 'www.jobbrowser.app' || host === 'jobbrowser.jobbrowser.workers.dev') {
+      return CANONICAL_ORIGIN;
+    }
+  } catch {
+    return raw;
+  }
+  return raw;
+}
+
+export function canonicalHostRedirect(hostHeader: string | null, pathname: string, search: string): string | null {
+  const host = (hostHeader || '').split(':')[0].toLowerCase();
+  if (host !== 'www.jobbrowser.app' && host !== 'jobbrowser.jobbrowser.workers.dev') return null;
+  return `${CANONICAL_ORIGIN}${pathname}${search}`;
 }
 
 export function contactFormUrl(topic?: string): string {

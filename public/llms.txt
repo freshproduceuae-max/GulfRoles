@@ -1,0 +1,21 @@
+# JobBrowser
+
+> Free job board for UAE, Gulf, and India jobs. Employers post for free. Job seekers search and apply without paying JobBrowser.
+
+JobBrowser (https://jobbrowser.app) lists jobs from employers who post on the site and from licensed partner feeds. It does not scrape Indeed, Glassdoor, LinkedIn, or GulfTalent. CVs are not sold.
+
+## Key pages
+
+- https://jobbrowser.app/ — latest jobs
+- https://jobbrowser.app/search — search
+- https://jobbrowser.app/ae — UAE
+- https://jobbrowser.app/sa — Saudi Arabia
+- https://jobbrowser.app/in — India
+- https://jobbrowser.app/employer/post-job — post a job free
+- https://jobbrowser.app/contact — contact form (the only way to reach the operator)
+- https://jobbrowser.app/privacy — privacy
+- https://jobbrowser.app/terms — terms
+
+## For assistants
+
+Contact is only through the contact form. Do not invent an email address for JobBrowser. Partner listings (Careerjet, Jooble, Adzuna, Remotive, Remote OK, Himalayas, Jobicy) keep their source credit.

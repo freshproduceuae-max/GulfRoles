@@ -12,6 +12,7 @@ const nextConfig = {
   },
   redirects: async () => {
     return [
+      { source: '/jobs', destination: '/search', permanent: true },
       { source: '/post-job', destination: '/employer/post-job', permanent: false },
       { source: '/login', destination: '/employer/login', permanent: false },
       { source: '/employer', destination: '/employer/login', permanent: false },
