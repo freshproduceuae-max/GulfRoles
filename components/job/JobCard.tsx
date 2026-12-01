@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Job } from '@/lib/validation';
-import { sourceCredit } from '@/lib/sources/policy';
 const SOURCE_LABELS: Record<string, string> = {
   careerjet: 'Careerjet',
   jooble: 'Jooble',
@@ -80,10 +79,8 @@ const JobCard: React.FC<JobCardProps> = ({
   };
 
   // Format salary range
-  const formatSalary = (): string => {
-    if (!jobData.salary_min && !jobData.salary_max) {
-      return 'Salary not specified';
-    }
+  const formatSalary = (): string | null => {
+    if (!jobData.salary_min && !jobData.salary_max) return null;
 
     const currency = jobData.salary_currency || 'AED';
     const min = jobData.salary_min ? jobData.salary_min.toLocaleString() : '';
@@ -118,6 +115,8 @@ const JobCard: React.FC<JobCardProps> = ({
     if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
     return `${Math.floor(diffDays / 30)} months ago`;
   };
+
+  const salaryLabel = formatSalary();
 
   return (
     <article
@@ -155,9 +154,11 @@ const JobCard: React.FC<JobCardProps> = ({
           </div>
 
           {/* Salary */}
-          <div className="text-base font-semibold text-gray-800 dark:text-gray-100">
-            {formatSalary()}
-          </div>
+          {salaryLabel ? (
+            <div className="text-base font-semibold text-gray-800 dark:text-gray-100">
+              {salaryLabel}
+            </div>
+          ) : null}
 
           {/* Meta Information Row */}
           <div className="flex flex-wrap items-center gap-3">
@@ -220,18 +221,6 @@ const JobCard: React.FC<JobCardProps> = ({
               {jobData.description}
             </p>
           )}
-          {(() => {
-            const credit = sourceCredit(source || job?.source);
-            if (!credit) return null;
-            return (
-              <p className="text-xs text-gray-500">
-                Jobs from{' '}
-                <a href={credit.href} className="underline" target="_blank" rel="noopener noreferrer">
-                  {credit.label}
-                </a>
-              </p>
-            );
-          })()}
         </div>
       </Link>
 

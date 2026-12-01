@@ -6,6 +6,7 @@ import { getJobById, isPublicListing, type PublicJob } from '@/lib/jobs';
 import { query } from '@/lib/db';
 import { readEdgeCache, writeEdgeCache } from '@/lib/edge-cache';
 import { appBaseUrl } from '@/lib/site';
+import { stripHtml } from '@/lib/ingestion/normalize';
 import { regionByDb } from '@/lib/regions';
 
 export const revalidate = 3600;
@@ -88,7 +89,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   }
 
   const region = regionByDb(job.region);
-  const description = job.description || '';
+  const description = stripHtml(job.description || '');
   const jsonLd = buildJobPostingJsonLd({
     id: job.id,
     title: job.title,
