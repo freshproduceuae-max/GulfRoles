@@ -36,7 +36,7 @@ Generate secrets with `openssl rand -base64 32`.
 | `NEXT_PUBLIC_APP_NAME` | Yes | `JobBrowser` |
 | `NEXT_PUBLIC_APP_BASE_URL` | Yes | `https://jobbrowser.app` (or the vercel.app URL until the domain works). |
 | `NEXT_PUBLIC_API_BASE_URL` | Yes | That same origin plus `/api`. |
-| `SITE_PUBLIC` | Leave unset | Set to `true` only when the site should be indexed. Until then, `robots.txt` disallows every path and every page sends `noindex`. |
+| `SITE_PUBLIC` | `true` in `wrangler.jsonc` | Production is open to crawlers. `true` is the only value that allows indexing. The Worker var lives in `wrangler.jsonc` because deploy replaces plaintext vars. |
 | `RESUME_STORE` | Leave unset | `neon` stores CVs in Postgres. `blob` plus `BLOB_READ_WRITE_TOKEN` uses a private Vercel Blob store. |
 | `RESEND_API_KEY` | For email | Resend API key. Without it, mail is logged and not sent. The site still loads. |
 | `EMAIL_FROM` | For email | `JobBrowser <noreply@jobbrowser.app>` after that sender is verified in Resend. |
@@ -49,7 +49,7 @@ Generate secrets with `openssl rand -base64 32`.
 
 Every name is also listed in `.env.example`.
 
-Leave `SITE_PUBLIC` unset on Production until you want Google to index the site. The live site at `jobbrowser.vercel.app` should stay out of search while the employer applicant flow is the launch step. Setting the variable to `true` later opens `robots.txt` and removes the site-wide `noindex`. The sitemap line always uses `NEXT_PUBLIC_APP_BASE_URL`.
+Production has `SITE_PUBLIC=true` in `wrangler.jsonc`. That opens `robots.txt` and removes the site-wide `noindex`. The sitemap line uses `https://jobbrowser.app/sitemap.xml`.
 
 Do not set `NODE_ENV` by hand. Vercel sets it. `tsx` is already installed for the build even if a production install skips devDependencies.
 
@@ -62,7 +62,7 @@ The ingestion code calls official publisher APIs and public ATS boards. It does 
 3. **Employer career boards.** After the magic-link sign-in, the employer opens `/employer/sources` and enters a public Greenhouse, Lever, Ashby, or Workable board name. The next `/api/cron/daily` run indexes roles whose location matches the region they picked. There is no fee and no recruitment seat.
 4. **Clicks.** `/admin/revenue` groups clicks by source. Dollar figures there are estimates for the three CPC partners only.
 
-Jooble uses `JOOBLE_API_KEY_AE` for Dubai, Abu Dhabi, and Sharjah (`https://ae.jooble.org/api`), and `JOOBLE_API_KEY_IN` for Bengaluru, Mumbai, Delhi NCR, Hyderabad, Chennai, and Pune (`https://in.jooble.org/api`). Each key is limited to 100 requests a day, so one ingest asks at most 6 locations per key. `JOOBLE_API_KEY` is the optional US key. Set them as Worker secrets. Himalayas and Jobicy are free remote feeds in `LEGAL_FEEDS`. `NEXT_PUBLIC_AMAZON_TAG` is optional; leave it unset and the desk links have no affiliate tag. The public origin is `https://jobbrowser.app`. Set `SITE_PUBLIC=true` only when you want crawlers. Until then robots.txt disallows every path.
+Jooble uses `JOOBLE_API_KEY_AE` for Dubai, Abu Dhabi, and Sharjah (`https://ae.jooble.org/api`), and `JOOBLE_API_KEY_IN` for Bengaluru, Mumbai, Delhi NCR, Hyderabad, Chennai, and Pune (`https://in.jooble.org/api`). Each key is limited to 100 requests a day, so one ingest asks at most 6 locations per key. `JOOBLE_API_KEY` is the optional US key. Set them as Worker secrets. Himalayas and Jobicy are free remote feeds in `LEGAL_FEEDS`. `NEXT_PUBLIC_AMAZON_TAG` is optional; leave it unset and the desk links have no affiliate tag. The public origin is `https://jobbrowser.app`. Production sets `SITE_PUBLIC=true` in `wrangler.jsonc`, so robots.txt allows `/`.
 
 When those keys are in `.env.local` and `DATABASE_URL` points at the hosted database, pull a first partner batch from your computer (this is not limited by the Vercel cron timeout):
 
@@ -145,7 +145,7 @@ Lighthouse and a formal WCAG audit were not run in this change. Search Console v
 
 Vercel Hobby cannot show ads. The app can run on Cloudflare Workers with `@opennextjs/cloudflare` while the Vercel project stays up. Do not point `jobbrowser.app` at Cloudflare until the Worker answers.
 
-`tsx` stays a production dependency. `robots.txt` still builds its sitemap from `NEXT_PUBLIC_APP_BASE_URL`. Leave `SITE_PUBLIC` unset until you want the site indexed.
+`tsx` stays a production dependency. `robots.txt` builds its sitemap from the public origin, `https://jobbrowser.app/sitemap.xml`.
 
 ### Secrets and variables
 
@@ -163,12 +163,12 @@ Set Worker secrets with `npx wrangler secret put NAME`. Do not put them in git. 
 | `ADMIN_PASSWORD` | Worker secret | Admin login. |
 | `CRON_SECRET` | Worker secret | Cron routes reject calls without `Authorization: Bearer` this value. The Worker cron sends it. |
 | `NEXT_PUBLIC_APP_NAME` | GitHub Actions variable | `JobBrowser`. Read at build time as `vars.NEXT_PUBLIC_APP_NAME`. |
-| `NEXT_PUBLIC_APP_BASE_URL` | GitHub Actions variable | `https://jobbrowser.jobbrowser.workers.dev` until the custom domain. Read as `vars.NEXT_PUBLIC_APP_BASE_URL`. |
-| `NEXT_PUBLIC_API_BASE_URL` | GitHub Actions variable | `https://jobbrowser.jobbrowser.workers.dev/api` until the custom domain. Read as `vars.NEXT_PUBLIC_API_BASE_URL`. |
+| `NEXT_PUBLIC_APP_BASE_URL` | GitHub Actions variable | `https://jobbrowser.app`. The deploy workflow uses this, and falls back to that origin when the variable is empty or still points at `workers.dev`. |
+| `NEXT_PUBLIC_API_BASE_URL` | GitHub Actions variable | `https://jobbrowser.app/api`. Same fallback when the variable is empty or still points at `workers.dev`. |
 | `RESEND_API_KEY` | Worker secret | Mail. Optional. Unset means mail is logged and not sent. |
 | `EMAIL_FROM` | Plaintext var in `wrangler.jsonc` | `JobBrowser <noreply@jobbrowser.app>`. Do not rely on the dashboard; deploy replaces plaintext vars. |
 | `RESUME_STORE` | Worker var | `neon`. Set in `wrangler.jsonc`. CVs stay in Postgres. The `r2` code path is unused until a later plan adds a bucket binding. |
-| `SITE_PUBLIC` | Worker var | Leave unset. `true` is the only value that opens crawlers. |
+| `SITE_PUBLIC` | Plaintext var in `wrangler.jsonc` | `true`. The live site is public. `wrangler deploy` replaces plaintext vars, so this must stay in the file. |
 | `CAREERJET_AFFILIATE_ID`, `CAREERJET_USER_IP`, `JOOBLE_API_KEY`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Worker secrets | Same partner keys as Vercel, when you have them. |
 | `LEGAL_FEEDS` | Worker var | `remoteok,remotive`, or `none`. |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` and the three `NEXT_PUBLIC_ADSENSE_SLOT_*` values | GitHub Actions variables and Worker vars | Leave empty until AdSense is approved. |
@@ -184,18 +184,18 @@ The deploy workflow reads these GitHub Actions variables at build time, because 
 - `NEXT_PUBLIC_APP_BASE_URL`
 - `NEXT_PUBLIC_API_BASE_URL`
 
-It also reads optional variables `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_HOME`, `NEXT_PUBLIC_ADSENSE_SLOT_SEARCH`, `NEXT_PUBLIC_ADSENSE_SLOT_JOB`, and `NEXT_PUBLIC_SENTRY_DSN`. Leave those unset until you use them. Until the custom domain, set the base URL variables to `https://jobbrowser.jobbrowser.workers.dev` and the API variable to that origin plus `/api`.
+It also reads optional variables `NEXT_PUBLIC_ADSENSE_CLIENT`, `NEXT_PUBLIC_ADSENSE_SLOT_HOME`, `NEXT_PUBLIC_ADSENSE_SLOT_SEARCH`, `NEXT_PUBLIC_ADSENSE_SLOT_JOB`, and `NEXT_PUBLIC_SENTRY_DSN`. Leave those unset until you use them. The base URL variables should be `https://jobbrowser.app` and `https://jobbrowser.app/api`. If either is empty or still a `workers.dev` URL, the workflow substitutes those public values before the build.
 
 GitHub secrets the workflow reads are `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATABASE_URL`, and `DATABASE_URL_UNPOOLED`. Other runtime secrets (`CRON_SECRET`, `NEXTAUTH_SECRET`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`, `RESEND_API_KEY`, partner keys) are Worker secrets only. Do not put an owner address in a `NEXT_PUBLIC_` variable.
 
-`wrangler deploy` replaces every plaintext Worker variable with the `vars` block in `wrangler.jsonc`. Secrets set with `wrangler secret put` stay. The file includes `CF_WORKER`, `RESUME_STORE`, and `EMAIL_FROM`. `NEXTAUTH_URL` is already a Worker secret, so it is not also a plaintext var. `NEXT_PUBLIC_APP_BASE_URL` is a GitHub Actions build variable, not a Worker var. `ADMIN_EMAIL`, `RESEND_API_KEY`, and the database URLs stay secrets and are not in the file. `SITE_PUBLIC` is omitted on purpose, so a dashboard text value is cleared and the site stays out of search. `LEGAL_FEEDS` is also omitted; when it is unset the app uses `remoteok,remotive`. AdSense and Sentry values are not plaintext vars. Deploy does not create an R2 bucket.
+`wrangler deploy` replaces every plaintext Worker variable with the `vars` block in `wrangler.jsonc`. Secrets set with `wrangler secret put` stay. The file includes `CF_WORKER`, `RESUME_STORE`, `EMAIL_FROM`, and `SITE_PUBLIC` (`true`). `NEXTAUTH_URL` is already a Worker secret, so it is not also a plaintext var. `NEXT_PUBLIC_APP_BASE_URL` is a GitHub Actions build variable, not a Worker var. `ADMIN_EMAIL`, `RESEND_API_KEY`, and the database URLs stay secrets and are not in the file. `LEGAL_FEEDS` is omitted; when it is unset the app uses `remoteok,remotive,himalayas,jobicy`. AdSense and Sentry values are not plaintext vars. Deploy does not create an R2 bucket.
 
 ### Cutover
 
 1. In the Cloudflare dashboard, create an API token that can edit Workers scripts for this account. R2 is not enabled and is not required. Put the token and account id in the GitHub repository secrets named above. Also add `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Add GitHub Actions variables `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_BASE_URL`, and `NEXT_PUBLIC_API_BASE_URL`.
 2. Create the Worker by merging this branch, or run `npm run deploy:cf` from your computer after `npx wrangler login`. The GitHub Action on `master` runs tests, then `npm run migrate`, then the Worker deploy. It does not migrate inside the Worker and it does not create storage.
 3. Set the Worker secrets listed above. CVs stay in Postgres because `RESUME_STORE` is `neon`.
-4. Open `https://jobbrowser.jobbrowser.workers.dev`. Confirm `/api/health` says the database is connected, `/` responds, and `/robots.txt` disallows `/` while `SITE_PUBLIC` is unset.
+4. Open `https://jobbrowser.app`. Confirm `/api/health` says the database is connected, `/` responds, and `/robots.txt` allows `/` because `SITE_PUBLIC` is `true`.
 5. DNS is at Porkbun. Add the domain `jobbrowser.app` to the Cloudflare account. At Porkbun, change the nameservers to the two Cloudflare nameservers shown for the zone. Wait until Cloudflare says the zone is active.
 6. Attach `jobbrowser.app` and `www.jobbrowser.app` as custom domains on the Worker. Set `NEXTAUTH_URL` and `NEXT_PUBLIC_APP_BASE_URL` to `https://jobbrowser.app`, then redeploy.
 7. Hit `/api/health`, a job page, employer login, and `/robots.txt` on the custom domain.

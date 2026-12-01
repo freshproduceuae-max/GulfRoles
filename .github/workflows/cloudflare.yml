@@ -43,8 +43,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # Next inlines NEXT_PUBLIC_* at build time. Set these as GitHub Actions variables.
           NEXT_PUBLIC_APP_NAME: ${{ vars.NEXT_PUBLIC_APP_NAME }}
-          NEXT_PUBLIC_APP_BASE_URL: ${{ vars.NEXT_PUBLIC_APP_BASE_URL }}
-          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+          # Empty or a leftover workers.dev value must not replace the public origin.
+          NEXT_PUBLIC_APP_BASE_URL: ${{ contains(vars.NEXT_PUBLIC_APP_BASE_URL, 'workers.dev') && 'https://jobbrowser.app' || vars.NEXT_PUBLIC_APP_BASE_URL || 'https://jobbrowser.app' }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ contains(vars.NEXT_PUBLIC_API_BASE_URL, 'workers.dev') && 'https://jobbrowser.app/api' || vars.NEXT_PUBLIC_API_BASE_URL || 'https://jobbrowser.app/api' }}
           NEXT_PUBLIC_ADSENSE_CLIENT: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT }}
           NEXT_PUBLIC_ADSENSE_SLOT_HOME: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_HOME }}
           NEXT_PUBLIC_ADSENSE_SLOT_SEARCH: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_SEARCH }}
