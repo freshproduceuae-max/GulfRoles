@@ -3,7 +3,7 @@ import Link from 'next/link';
 export function OperatorNotice() {
   return (
     <p>
-      JobBrowser at jobbrowser.app is an independent job aggregator, operated as a sole proprietorship.
+      JobBrowser at jobbrowser.app is an independent job aggregator operated by P. John Ampalakattu, India.
       Privacy and legal requests go through the <Link className="underline" href="/contact?topic=legal-privacy">contact form</Link>.
     </p>
   );

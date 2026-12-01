@@ -128,6 +128,7 @@ export function mapJoobleJob(raw: JoobleJob, region: RegionInfo): NormalizedList
     salaryPeriod: salary.period,
     jobType: normalizeJobType(raw.type),
     sourceUrl: url,
+    applyUrl: url,
     postedAt: postedAt(raw.updated),
   });
 }

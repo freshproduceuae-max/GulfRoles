@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  trackAffiliateClick,
-  generateAffiliateUrl,
-  isAffiliateSource,
-} from '@/lib/affiliate';
+import { trackAffiliateClick } from '@/lib/affiliate';
 import { queryOne } from '@/lib/db';
 import { serverErrorResponse } from '@/lib/http';
-import { isBlockedIngestUrl } from '@/lib/sources/policy';
+import { storedOutboundUrl } from '@/lib/outbound';
 
 /**
  * GET /api/affiliate/click?job=<id>
@@ -45,14 +41,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       console.error('Error tracking affiliate click:', error);
     });
 
-    const affiliateUrl =
-      job.apply_url ||
-      job.source_url ||
-      (isAffiliateSource(job.source) ? generateAffiliateUrl(jobId, job.source, job.title) : '');
-    if (!affiliateUrl || isBlockedIngestUrl(affiliateUrl)) {
+    const affiliateUrl = storedOutboundUrl(job.apply_url, job.source_url);
+    if (!affiliateUrl) {
       return NextResponse.json(
         { error: 'This listing does not have an allowed apply link' },
-        { status: 503 }
+        { status: 404 }
       );
     }
 
