@@ -122,3 +122,10 @@ test('SITE_PUBLIC=true is the only value that opens robots.txt', () => {
   assert.match(fs.readFileSync('public/llms.txt', 'utf8'), /jobbrowser\.app/);
   assert.doesNotMatch(fs.readFileSync('wrangler.jsonc', 'utf8'), /NEXTAUTH_URL/);
 });
+
+test('the root layout keeps the Google Search Console token', () => {
+  const layout = fs.readFileSync('app/layout.tsx', 'utf8');
+  assert.match(layout, /verification:\s*\{\s*google: 'xvcBa3Rcg01cwR6motO1Nc0yREQ44lVHulkvABZgtTA'/);
+  assert.match(layout, /index: true/);
+  assert.match(layout, /follow: true/);
+});
