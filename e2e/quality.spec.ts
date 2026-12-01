@@ -55,14 +55,14 @@ test('search, job view, save, and apply redirect', async ({ page }) => {
   await page.getByRole('link', { name: /Ward nurse/ }).first().click();
   await expect(page).toHaveURL(/\/jobs\//);
   await expect(page.getByRole('heading', { name: 'Ward nurse' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Apply on Careerjet' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Apply', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Save job' }).click();
   await page.goto('/saved');
   await expect(page.getByRole('heading', { name: 'Ward nurse' })).toBeVisible();
   await page.goto('/search?q=Ward%20nurse');
   await page.getByRole('link', { name: /Ward nurse/ }).first().click();
   const popup = page.waitForURL(/example\.com|careerjet|jooble|\/api\/out/);
-  await page.getByRole('link', { name: /Apply on/ }).click();
+  await page.getByRole('link', { name: 'Apply', exact: true }).click();
   await popup;
 });
 

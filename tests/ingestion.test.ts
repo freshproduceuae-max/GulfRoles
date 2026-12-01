@@ -43,6 +43,11 @@ test('dedupe key ignores case and punctuation', () => {
 test('html is stripped before a listing is stored', () => {
   assert.equal(stripHtml('<p>Hello <b>there</b></p>'), 'Hello there');
   assert.equal(stripHtml('<script>alert(1)</script>Nurse'), 'Nurse');
+  assert.equal(
+    stripHtml('<h3>Role</h3><ul><li>One</li><li>Two</li></ul><p>Originally posted on <a href="https://himalayas.app">Himalayas</a></p>'),
+    'Role\n\n• One\n• Two'
+  );
+  assert.equal(stripHtml('Lead the team. Originally posted on Himalayas'), 'Lead the team.');
 });
 
 test('partner jobs expire after 30 days unseen, direct jobs wait for expires_at', () => {

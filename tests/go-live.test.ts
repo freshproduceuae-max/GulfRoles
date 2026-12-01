@@ -129,3 +129,18 @@ test('the root layout keeps the Google Search Console token', () => {
   assert.match(layout, /index: true/);
   assert.match(layout, /follow: true/);
 });
+
+test('a job page keeps one apply line and hides unknown salary', () => {
+  const detail = fs.readFileSync('components/job/JobDetailView.tsx', 'utf8');
+  const card = fs.readFileSync('components/job/JobCard.tsx', 'utf8');
+  const page = fs.readFileSync('app/(seeker)/jobs/[id]/page.tsx', 'utf8');
+  assert.match(detail, /Via\{' '\}/);
+  assert.match(detail, /sourceCredit/);
+  assert.doesNotMatch(detail, /Apply on the employer/);
+  assert.doesNotMatch(detail, /Salary not specified/);
+  assert.doesNotMatch(detail, /does not sell resumes/);
+  assert.doesNotMatch(detail, /Jobs from/);
+  assert.doesNotMatch(card, /Salary not specified/);
+  assert.doesNotMatch(card, /Jobs from/);
+  assert.match(page, /buildJobPostingJsonLd/);
+});

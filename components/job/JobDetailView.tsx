@@ -5,7 +5,7 @@ import Button from '@/components/ui/Button';
 import ApplyModal from '@/components/seeker/ApplyModal';
 import AdSlot from '@/components/monetization/AdSlot';
 import DeskEssentials from '@/components/monetization/DeskEssentials';
-import { sourceCredit } from '@/lib/sources/policy';
+import { policyFor, sourceCredit } from '@/lib/sources/policy';
 
 function leavesSite(source: string): boolean {
   return source !== 'direct';
@@ -33,20 +33,6 @@ export interface JobDetailProps {
   cpc_tracked?: boolean;
   is_featured?: boolean;
 }
-
-const PARTNER_NAMES: Record<string, string> = {
-  careerjet: 'Careerjet',
-  jooble: 'Jooble',
-  adzuna: 'Adzuna',
-  greenhouse: 'the company careers page',
-  lever: 'the company careers page',
-  ashby: 'the company careers page',
-  workable: 'the company careers page',
-  remoteok: 'Remote OK',
-  remotive: 'Remotive',
-  himalayas: 'Himalayas',
-  jobicy: 'Jobicy',
-};
 
 function SaveJobButton({ jobId }: { jobId: string }) {
   const [saved, setSaved] = useState(false);
@@ -83,10 +69,9 @@ function SaveJobButton({ jobId }: { jobId: string }) {
 export default function JobDetailView({ job }: { job: JobDetailProps }) {
   const [showApplyModal, setShowApplyModal] = useState(false);
   const partner = leavesSite(job.source);
-  const partnerName = PARTNER_NAMES[job.source] || job.source;
 
-  const formatSalary = (): string => {
-    if (!job.salary_min && !job.salary_max) return 'Salary not specified';
+  const formatSalary = (): string | null => {
+    if (!job.salary_min && !job.salary_max) return null;
     const currency = job.salary_currency || 'USD';
     const min = job.salary_min ? job.salary_min.toLocaleString() : '';
     const max = job.salary_max ? job.salary_max.toLocaleString() : '';
@@ -97,110 +82,72 @@ export default function JobDetailView({ job }: { job: JobDetailProps }) {
 
   const posted = new Date(job.posted_at).toLocaleDateString('en-US', {
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   });
+  const salary = formatSalary();
+  const location = (job.location || '').trim();
+  const region = (job.region || '').trim();
+  const regionAdds =
+    region &&
+    region.toLowerCase() !== location.toLowerCase() &&
+    !location.toLowerCase().includes(region.toLowerCase());
+  const jobType =
+    job.job_type && job.job_type.toLowerCase() !== location.toLowerCase() ? job.job_type : null;
+  const facts = [location, regionAdds ? region : null, jobType, posted, salary].filter(Boolean);
+  const via = sourceCredit(job.source) || (partner ? { label: policyFor(job.source).label, href: '' } : null);
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-950">
       <article className="px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-3xl mx-auto">
-          <div className="mb-8">
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">{job.title}</h1>
-                <p className="text-lg text-gray-600 dark:text-gray-400">{job.company_name}</p>
-              </div>
-              {job.employer_verified && (
-                <div className="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 text-sm font-medium rounded-full">
-                  Verified employer
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 mb-6 text-gray-600 dark:text-gray-400">
-              <span>{job.location}</span>
-              {job.job_type && (
-                <span className="px-3 py-1 text-sm font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-full">
-                  {job.job_type}
-                </span>
-              )}
-              <span className="px-3 py-1 text-sm font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-100 rounded-full">
-                {job.region}
-              </span>
-              {job.is_featured && (
-                <span className="px-3 py-1 text-sm font-medium bg-amber-100 text-amber-900 rounded-full">Featured</span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
-              <div>
-                <p className="text-gray-600 dark:text-gray-400 mb-1">Salary</p>
-                <p className="text-lg font-semibold text-gray-900 dark:text-white">{formatSalary()}</p>
-              </div>
-              <div>
-                <p className="text-gray-600 dark:text-gray-400 mb-1">Posted</p>
-                <p className="text-lg font-semibold text-gray-900 dark:text-white">{posted}</p>
-              </div>
-            </div>
-
-            {partner ? (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 mb-4 text-sm text-amber-950">
-                <p className="font-medium mb-1">You apply on {partnerName}</p>
-                <p>{job.attribution || 'This listing is shown with the source’s permission.'}</p>
-                {sourceCredit(job.source) ? (
-                  <p className="mt-2">
-                    Jobs from{' '}
-                    <a href={sourceCredit(job.source)?.href} className="underline" target="_blank" rel="noopener noreferrer">
-                      {sourceCredit(job.source)?.label}
-                    </a>
-                    .
-                  </p>
-                ) : null}
-                {job.cpc_tracked ? (
-                  <p className="mt-2">JobBrowser may earn a commission on this click. We do not send your CV or email, and we do not sell resumes.</p>
-                ) : (
-                  <p className="mt-2">JobBrowser is not paid for this click and does not sell resumes.</p>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                This job was posted by the employer. Your application is stored for that employer only. JobBrowser does not sell CVs.
-              </p>
-            )}
-
-            {partner ? (
-              <div className="flex flex-wrap gap-3">
+          <header className="mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">{job.title}</h1>
+            <p className="text-lg text-gray-600 dark:text-gray-400 mb-3">
+              {job.company_name}
+              {job.employer_verified ? <span className="text-sm text-green-700"> · Verified</span> : null}
+              {job.is_featured ? <span className="text-sm text-amber-700"> · Featured</span> : null}
+            </p>
+            <p className="text-gray-600 dark:text-gray-400 mb-4">{facts.join(' · ')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              {partner ? (
                 <a
                   href={`/api/out/${encodeURIComponent(job.id)}`}
                   target="_blank"
                   rel="nofollow sponsored noopener"
                   className="inline-flex items-center justify-center rounded-lg bg-primary-500 px-6 py-3 font-medium text-white hover:bg-primary-600"
                 >
-                  Apply on {partnerName}
+                  Apply
                 </a>
-                <SaveJobButton jobId={job.id} />
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-3">
+              ) : (
                 <Button variant="primary" size="lg" onClick={() => setShowApplyModal(true)}>
                   Apply now
                 </Button>
-                <SaveJobButton jobId={job.id} />
-              </div>
-            )}
-          </div>
+              )}
+              <SaveJobButton jobId={job.id} />
+              {via ? (
+                <p className="text-sm text-gray-500">
+                  Via{' '}
+                  {via.href ? (
+                    <a href={via.href} target="_blank" rel="noopener noreferrer" className="underline">
+                      {via.label}
+                    </a>
+                  ) : (
+                    via.label
+                  )}
+                </p>
+              ) : null}
+            </div>
+          </header>
 
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_JOB} />
 
-          <hr className="my-8 border-gray-200 dark:border-gray-800" />
-
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Job description</h2>
+          <div className="mt-8 mb-8">
+            <h2 className="sr-only">Job description</h2>
             <div className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">{job.description}</div>
           </div>
 
-          <DeskEssentials />
+          <DeskEssentials compact />
 
           {job.culture_notes && (
             <div className="mb-8">
