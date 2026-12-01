@@ -14,6 +14,7 @@ test('workers crons call the same routes as Vercel', () => {
   assert.match(config, /2026-11-01/);
   assert.match(config, /"RESUME_STORE": "neon"/);
   assert.match(config, /"EMAIL_FROM": "JobBrowser <noreply@jobbrowser.app>"/);
+  assert.match(config, /"SITE_PUBLIC": "true"/);
   assert.doesNotMatch(config, /NEXTAUTH_URL/);
   assert.doesNotMatch(config, /NEXT_PUBLIC_APP_BASE_URL/);
   assert.doesNotMatch(config, /ADMIN_EMAIL/);
