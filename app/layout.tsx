@@ -19,6 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: 'Search jobs in the UAE, Saudi Arabia, India, Australia, and the United States.',
     keywords: ['jobs', 'careers', 'job search', 'employment', 'UAE jobs', 'Saudi jobs'],
     authors: [{ name: 'JobBrowser' }],
+    verification: {
+      google: 'xvcBa3Rcg01cwR6motO1Nc0yREQ44lVHulkvABZgtTA',
+    },
     robots: sitePublic
       ? {
           index: true,
