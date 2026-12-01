@@ -313,6 +313,7 @@ export async function fetchJoobleMarkets(keyword: string, fetchImpl: FetchLike):
       try {
         listings.push(...(await postJooble(market, location, keyword, fetchImpl)));
       } catch (error) {
+        if (error instanceof Error && error.name === 'BudgetError') throw error;
         errors.push(error instanceof Error ? error.message : 'Jooble request failed');
       }
     }
