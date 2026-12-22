@@ -104,6 +104,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     salaryMax: job.salary_max,
     salaryCurrency: job.salary_currency,
     salaryUnit: null,
+    salaryText: `${job.title}\n${description}`,
     source: job.source,
     googleJobsAllowed: job.google_jobs_allowed,
     directApply: job.source === 'direct',
