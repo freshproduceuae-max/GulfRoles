@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
-import Script from 'next/script'
 import { appBaseUrl, isSitePublic } from '@/lib/site'
 import { Providers } from './providers'
 import './globals.css'
@@ -55,14 +54,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        {process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? (
-          <Script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        ) : null}
         <Providers>
           {children}
         </Providers>
