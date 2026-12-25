@@ -163,7 +163,7 @@ function closedBody(similar: Array<{ id: string; title: string; company_name: st
         similar
           .map(
             (job) =>
-              `<li><a class="block rounded-lg border border-gray-200 p-4 hover:bg-gray-50" href="/jobs/${escapeHtml(job.id)}"><span class="font-semibold text-gray-900 dark:text-white">${escapeHtml(job.title)}</span><span class="block text-sm text-gray-600 dark:text-gray-400">${escapeHtml(job.company_name)} · ${escapeHtml(job.location)}</span></a></li>`
+              `<li><a class="block rounded-lg border border-gray-200 p-4 hover:bg-gray-50 dark:hover:bg-gray-700" href="/jobs/${escapeHtml(job.id)}"><span class="font-semibold text-gray-900 dark:text-white">${escapeHtml(job.title)}</span><span class="block text-sm text-gray-600 dark:text-gray-400">${escapeHtml(job.company_name)} · ${escapeHtml(job.location)}</span></a></li>`
           )
           .join('') +
         '</ul>';

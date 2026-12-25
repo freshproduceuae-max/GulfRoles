@@ -23,7 +23,7 @@ export default function ClosedJob({ similar }: { similar: SimilarJob[] }) {
           <ul className="space-y-3">
             {similar.map((job) => (
               <li key={job.id}>
-                <a href={`/jobs/${job.id}`} className="block rounded-lg border border-gray-200 p-4 hover:bg-gray-50">
+                <a href={`/jobs/${job.id}`} className="block rounded-lg border border-gray-200 p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
                   <span className="font-semibold text-gray-900 dark:text-white">{job.title}</span>
                   <span className="block text-sm text-gray-600 dark:text-gray-400">
                     {job.company_name} · {job.location}
