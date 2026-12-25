@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { appBaseUrl } from '@/lib/site';
 import { PageSection, StaticPage } from '@/components/content/StaticPage';
 
 export const metadata: Metadata = {
-  alternates: { canonical: `${appBaseUrl()}/cookies` },
   title: 'Cookies | JobBrowser',
   description: 'Cookies used by JobBrowser.',
 };

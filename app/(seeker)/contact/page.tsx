@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
-import { appBaseUrl } from '@/lib/site';
 import { PageSection, StaticPage } from '@/components/content/StaticPage';
 import ContactForm from '@/components/content/ContactForm';
 import { isContactTopic, type ContactTopic } from '@/lib/contact';
 
 export const metadata: Metadata = {
-  alternates: { canonical: `${appBaseUrl()}/contact` },
   title: 'Contact | JobBrowser',
   description: 'Contact the operator of JobBrowser through the site form.',
 };
