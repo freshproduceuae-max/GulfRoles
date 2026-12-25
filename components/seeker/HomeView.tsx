@@ -14,7 +14,7 @@ export function regionMetadata(region?: RegionInfo): Metadata {
   const title = region ? `Jobs in ${region.name} | JobBrowser` : 'JobBrowser — Find your next job';
   const description = region
     ? `Search jobs in ${region.name}. Listings come from employers and from Careerjet, Jooble, and Adzuna.`
-    : 'Search jobs in the UAE, Saudi Arabia, India, Australia, and the United States.';
+    : 'Search jobs in the UAE, Saudi Arabia, India, Australia, and the United States. Employers and recruiters can post jobs free, anytime.';
   const path = region ? `/${region.slug}` : '/';
   return {
     title,

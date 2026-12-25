@@ -1,8 +1,8 @@
 import EmployerLoginForm from '@/components/employer/EmployerLoginForm';
 
 export const metadata = {
-  title: 'Post a Job | JobBrowser',
-  description: 'Post job listings on JobBrowser',
+  title: 'Post Jobs Free | JobBrowser',
+  description: 'Post jobs free, anytime, on JobBrowser. No fees, no credit card. Sign in with your company email to post.',
 };
 
 export default function EmployerLoginPage() {

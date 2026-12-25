@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
@@ -67,6 +68,13 @@ export default function HomeSearch({ regionDb, regionLabel }: { regionDb?: strin
             Search
           </Button>
         </form>
+        <p className="text-base text-gray-700 dark:text-gray-300">
+          Recruiters and employers:{' '}
+          <Link href="/employer/post-job" className="font-semibold text-primary-600 underline">
+            Post jobs free
+          </Link>
+          , anytime. No fees, no credit card.
+        </p>
       </div>
     </section>
   );

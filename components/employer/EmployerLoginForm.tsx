@@ -68,7 +68,8 @@ export default function EmployerLoginForm() {
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8">
           <h1 className="text-3xl font-bold text-white">JobBrowser</h1>
-          <p className="text-blue-100 mt-2">Post Your Jobs</p>
+          <p className="text-blue-100 mt-2">Post jobs free, anytime</p>
+          <p className="text-blue-100 text-sm mt-1">No fees, no credit card.</p>
         </div>
 
         {/* Form */}
