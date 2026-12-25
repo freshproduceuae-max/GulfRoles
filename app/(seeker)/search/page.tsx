@@ -1,22 +1,7 @@
 import { Suspense } from 'react';
-import type { Metadata } from 'next';
 import SearchPageClient from './search-client';
-import CityHubLinks from '@/components/seeker/CityHubLinks';
-import { appBaseUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
-
-export function generateMetadata(): Metadata {
-  const url = `${appBaseUrl()}/search`;
-  const title = 'Search jobs | JobBrowser';
-  const description = 'Search jobs in the UAE, Saudi Arabia, India, Australia, and the United States by keyword, city and job type.';
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'website' },
-  };
-}
 
 function SearchPageFallback() {
   return (
@@ -31,11 +16,8 @@ function SearchPageFallback() {
 
 export default function SearchPage() {
   return (
-    <>
-      <Suspense fallback={<SearchPageFallback />}>
-        <SearchPageClient />
-      </Suspense>
-      <CityHubLinks />
-    </>
+    <Suspense fallback={<SearchPageFallback />}>
+      <SearchPageClient />
+    </Suspense>
   );
 }
