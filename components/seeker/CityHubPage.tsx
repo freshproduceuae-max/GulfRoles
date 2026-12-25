@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import HubView from '@/components/seeker/HubView';
-import { loadHubIndex } from '@/lib/hub-data';
-import { cityBySlug, cityHubLinks, cityIntro, roleHubLinks, MIN_HUB_JOBS } from '@/lib/hubs';
+import { loadCityRows } from '@/lib/hub-data';
+import { cityBySlug, cityIntro, roleHubLinks, MIN_HUB_JOBS } from '@/lib/hubs';
 import { appBaseUrl } from '@/lib/site';
+import { LINKED_CITIES } from '@/components/seeker/CityHubLinks';
+
+const HUB_CITY_LINKS = LINKED_CITIES.map((c) => ({ path: `/jobs/${c.slug}`, label: `Jobs in ${c.name}`, count: 0 }));
 
 export async function cityHubMetadata(slug: string): Promise<Metadata> {
   const city = cityBySlug(slug);
   if (!city) return { title: 'Jobs | JobBrowser', robots: { index: false, follow: true } };
-  const index = await loadHubIndex();
-  const count = (index.byCity.get(city.slug) || []).length;
+  const { rows: cityRows } = await loadCityRows(city);
+  const count = cityRows.length;
   const url = `${appBaseUrl()}/jobs/${city.slug}`;
   const title = `Jobs in ${city.name} | JobBrowser`;
   const description = `${count} current jobs in ${city.place}. Each listing links straight to the original posting on the employer site or job board.`;
@@ -25,10 +28,10 @@ export async function cityHubMetadata(slug: string): Promise<Metadata> {
 export default async function CityHubPage({ slug }: { slug: string }) {
   const city = cityBySlug(slug);
   if (!city) notFound();
-  const index = await loadHubIndex();
-  const rows = index.byCity.get(city.slug) || [];
+  const { rows } = await loadCityRows(city);
+  const index = { byCity: new Map([[city.slug, rows]]) } as Parameters<typeof roleHubLinks>[0];
   if (rows.length < MIN_HUB_JOBS) notFound();
-  const others = cityHubLinks(index).filter((link) => link.path !== `/jobs/${city.slug}`);
+  const others = HUB_CITY_LINKS.filter((link) => link.path !== `/jobs/${city.slug}`);
   const roles = roleHubLinks(index, city);
   return (
     <>
@@ -52,7 +55,7 @@ export default async function CityHubPage({ slug }: { slug: string }) {
               {others.map((link) => (
                 <li key={link.path}>
                   <a href={link.path} className="inline-block px-3 py-1 rounded-full text-sm border border-gray-300 text-gray-700 dark:text-gray-200">
-                    {link.label} ({link.count})
+                    {link.label}
                   </a>
                 </li>
               ))}

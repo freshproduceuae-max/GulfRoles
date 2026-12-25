@@ -20,25 +20,27 @@ export interface HubCity {
   regionSlug: string | null;
   regionName: string | null;
   match: RegExp;
+  /** Lowercase substrings; a location containing one belongs to this city (SQL prefilter and JS check). */
+  terms: string[];
 }
 
 export const HUB_CITIES: HubCity[] = [
-  { slug: 'dubai', name: 'Dubai', place: 'Dubai, UAE', regionSlug: 'ae', regionName: 'United Arab Emirates', match: /\b(dubai|dxb)\b/ },
-  { slug: 'abu-dhabi', name: 'Abu Dhabi', place: 'Abu Dhabi, UAE', regionSlug: 'ae', regionName: 'United Arab Emirates', match: /\b(abu dhabi|auh)\b/ },
-  { slug: 'sharjah', name: 'Sharjah', place: 'Sharjah, UAE', regionSlug: 'ae', regionName: 'United Arab Emirates', match: /\bsharjah\b/ },
-  { slug: 'riyadh', name: 'Riyadh', place: 'Riyadh, Saudi Arabia', regionSlug: 'sa', regionName: 'Saudi Arabia', match: /\briyadh\b/ },
-  { slug: 'bangalore', name: 'Bangalore', place: 'Bangalore (Bengaluru), India', regionSlug: 'in', regionName: 'India', match: /\b(bangalore|bengaluru)\b/ },
-  { slug: 'mumbai', name: 'Mumbai', place: 'Mumbai, India', regionSlug: 'in', regionName: 'India', match: /\bmumbai\b/ },
-  { slug: 'pune', name: 'Pune', place: 'Pune, India', regionSlug: 'in', regionName: 'India', match: /\bpune\b/ },
-  { slug: 'hyderabad', name: 'Hyderabad', place: 'Hyderabad, India', regionSlug: 'in', regionName: 'India', match: /\b(hyderabad|secunderabad)\b/ },
-  { slug: 'chennai', name: 'Chennai', place: 'Chennai, India', regionSlug: 'in', regionName: 'India', match: /\bchennai\b/ },
-  { slug: 'delhi', name: 'Delhi', place: 'Delhi, India', regionSlug: 'in', regionName: 'India', match: /\bdelhi\b/ },
-  { slug: 'gurgaon', name: 'Gurgaon', place: 'Gurgaon (Gurugram), India', regionSlug: 'in', regionName: 'India', match: /\b(gurgaon|gurugram)\b/ },
-  { slug: 'noida', name: 'Noida', place: 'Noida, India', regionSlug: 'in', regionName: 'India', match: /\bnoida\b/ },
-  { slug: 'new-york', name: 'New York', place: 'New York, NY', regionSlug: 'us', regionName: 'United States', match: /\b(new york|nyc)\b/ },
-  { slug: 'singapore', name: 'Singapore', place: 'Singapore', regionSlug: null, regionName: null, match: /\bsingapore\b/ },
-  { slug: 'london', name: 'London', place: 'London, UK', regionSlug: null, regionName: null, match: /\blondon\b/ },
-  { slug: 'toronto', name: 'Toronto', place: 'Toronto, Canada', regionSlug: null, regionName: null, match: /\btoronto\b/ },
+  { slug: 'dubai', name: 'Dubai', place: 'Dubai, UAE', regionSlug: 'ae', regionName: 'United Arab Emirates', match: /\b(dubai|dxb)\b/, terms: ['dubai', 'dxb'] },
+  { slug: 'abu-dhabi', name: 'Abu Dhabi', place: 'Abu Dhabi, UAE', regionSlug: 'ae', regionName: 'United Arab Emirates', match: /\b(abu dhabi|auh)\b/, terms: ['abu dhabi', 'auh'] },
+  { slug: 'sharjah', name: 'Sharjah', place: 'Sharjah, UAE', regionSlug: 'ae', regionName: 'United Arab Emirates', match: /\bsharjah\b/, terms: ['sharjah'] },
+  { slug: 'riyadh', name: 'Riyadh', place: 'Riyadh, Saudi Arabia', regionSlug: 'sa', regionName: 'Saudi Arabia', match: /\briyadh\b/, terms: ['riyadh'] },
+  { slug: 'bangalore', name: 'Bangalore', place: 'Bangalore (Bengaluru), India', regionSlug: 'in', regionName: 'India', match: /\b(bangalore|bengaluru)\b/, terms: ['bangalore', 'bengaluru'] },
+  { slug: 'mumbai', name: 'Mumbai', place: 'Mumbai, India', regionSlug: 'in', regionName: 'India', match: /\bmumbai\b/, terms: ['mumbai'] },
+  { slug: 'pune', name: 'Pune', place: 'Pune, India', regionSlug: 'in', regionName: 'India', match: /\bpune\b/, terms: ['pune'] },
+  { slug: 'hyderabad', name: 'Hyderabad', place: 'Hyderabad, India', regionSlug: 'in', regionName: 'India', match: /\b(hyderabad|secunderabad)\b/, terms: ['hyderabad', 'secunderabad'] },
+  { slug: 'chennai', name: 'Chennai', place: 'Chennai, India', regionSlug: 'in', regionName: 'India', match: /\bchennai\b/, terms: ['chennai'] },
+  { slug: 'delhi', name: 'Delhi', place: 'Delhi, India', regionSlug: 'in', regionName: 'India', match: /\bdelhi\b/, terms: ['delhi'] },
+  { slug: 'gurgaon', name: 'Gurgaon', place: 'Gurgaon (Gurugram), India', regionSlug: 'in', regionName: 'India', match: /\b(gurgaon|gurugram)\b/, terms: ['gurgaon', 'gurugram'] },
+  { slug: 'noida', name: 'Noida', place: 'Noida, India', regionSlug: 'in', regionName: 'India', match: /\bnoida\b/, terms: ['noida'] },
+  { slug: 'new-york', name: 'New York', place: 'New York, NY', regionSlug: 'us', regionName: 'United States', match: /\b(new york|nyc)\b/, terms: ['new york', 'nyc'] },
+  { slug: 'singapore', name: 'Singapore', place: 'Singapore', regionSlug: null, regionName: null, match: /\bsingapore\b/, terms: ['singapore'] },
+  { slug: 'london', name: 'London', place: 'London, UK', regionSlug: null, regionName: null, match: /\blondon\b/, terms: ['london'] },
+  { slug: 'toronto', name: 'Toronto', place: 'Toronto, Canada', regionSlug: null, regionName: null, match: /\btoronto\b/, terms: ['toronto'] },
 ];
 
 export interface HubRole {
@@ -88,7 +90,7 @@ export function roleBySlug(slug: string): HubRole | null {
 
 export function cityForLocation(location: string | null | undefined): HubCity | null {
   const text = (location || '').toLowerCase();
-  return HUB_CITIES.find((city) => city.match.test(text)) || null;
+  return HUB_CITIES.find((city) => city.terms.some((term) => text.includes(term))) || null;
 }
 
 export interface HubRow {

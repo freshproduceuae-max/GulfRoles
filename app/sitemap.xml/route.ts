@@ -4,8 +4,7 @@ import { LIVE_JOB_SQL } from '@/lib/jobs';
 import { readEdgeCache, writeEdgeCache } from '@/lib/edge-cache';
 import { REGION_LIST } from '@/lib/regions';
 import { appBaseUrl } from '@/lib/site';
-import { loadHubIndex } from '@/lib/hub-data';
-import { cityBySlug, cityHubLinks, roleHubLinks } from '@/lib/hubs';
+import { loadSitemapHubs } from '@/lib/hub-data';
 import { renderSitemapIndex, renderUrlSet, SITEMAP_PAGE_SIZE, type SitemapUrl } from '@/lib/sitemap-xml';
 
 export const dynamic = 'force-dynamic';
@@ -24,15 +23,8 @@ function xml(body: string): NextResponse {
 
 async function hubUrls(base: string, now: Date): Promise<SitemapUrl[]> {
   try {
-    const index = await loadHubIndex();
-    const urls: SitemapUrl[] = [];
-    for (const link of cityHubLinks(index)) {
-      urls.push({ loc: `${base}${link.path}`, lastModified: now });
-      const city = cityBySlug(link.path.split('/')[2]);
-      if (!city) continue;
-      for (const role of roleHubLinks(index, city)) urls.push({ loc: `${base}${role.path}`, lastModified: now });
-    }
-    return urls;
+    const hubs = await loadSitemapHubs();
+    return [...hubs.cities, ...hubs.roles].map((link) => ({ loc: `${base}${link.path}`, lastModified: now }));
   } catch (error) {
     console.error('Sitemap hub list skipped', error instanceof Error ? error.message : error);
     return [];

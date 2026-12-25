@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { HUB_CITIES } from '@/lib/hubs';
 
 /** Links to the city hub pages. Cities that drop below 5 live jobs return 404 and are left out of the sitemap. */
-const LINKED = new Set(['dubai', 'abu-dhabi', 'sharjah', 'bangalore', 'mumbai', 'pune', 'hyderabad', 'chennai', 'delhi', 'gurgaon', 'noida', 'new-york', 'singapore', 'london', 'toronto']);
+const LINKED_SLUGS = new Set(['dubai', 'abu-dhabi', 'sharjah', 'bangalore', 'mumbai', 'pune', 'hyderabad', 'chennai', 'delhi', 'gurgaon', 'noida', 'new-york', 'singapore', 'london', 'toronto']);
 
 export default function CityHubLinks({ regionSlug }: { regionSlug?: string }) {
-  const cities = HUB_CITIES.filter((city) => LINKED.has(city.slug) && (!regionSlug || city.regionSlug === regionSlug));
+  const cities = HUB_CITIES.filter((city) => LINKED_SLUGS.has(city.slug) && (!regionSlug || city.regionSlug === regionSlug));
   if (cities.length === 0) return null;
   return (
     <section className="px-4 sm:px-6 lg:px-8 py-8" aria-label="Jobs by city">
@@ -24,3 +24,5 @@ export default function CityHubLinks({ regionSlug }: { regionSlug?: string }) {
     </section>
   );
 }
+
+export const LINKED_CITIES = HUB_CITIES.filter((city) => LINKED_SLUGS.has(city.slug));
