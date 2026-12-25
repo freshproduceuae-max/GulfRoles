@@ -17,6 +17,7 @@ type NextFetch = (request: Request, env: unknown, ctx: Ctx) => Promise<Response>
 
 const REGION_PATHS = new Set(['/ae', '/sa', '/in', '/au', '/us']);
 const SHORT_TTL_PATHS = new Set(['/', '/search']);
+const HUB_PATH = /^\/jobs\/[a-z]+(?:-[a-z]+)*(?:\/[a-z]+(?:-[a-z]+)*)?\/?$/;
 const JOB_PATH = /^\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i;
 const BYPASS_PREFIXES = ['/api/', '/admin', '/employer', '/auth', '/contact', '/login', '/dashboard', '/post-job', '/_next/'];
 const SESSION_COOKIE = /(^|;\s*)(__Secure-|__Host-)?(next-auth|authjs)[^=]*=|session/i;
@@ -25,7 +26,7 @@ const SESSION_COOKIE = /(^|;\s*)(__Secure-|__Host-)?(next-auth|authjs)[^=]*=|ses
 export function cacheTtlFor(pathname: string): number | null {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (BYPASS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null;
-  if (path === '/sitemap.xml' || JOB_PATH.test(pathname)) return 1800;
+  if (path === '/sitemap.xml' || JOB_PATH.test(pathname) || HUB_PATH.test(path)) return 1800;
   if (SHORT_TTL_PATHS.has(path) || REGION_PATHS.has(path) || path === '/robots.txt') return 300;
   return null;
 }

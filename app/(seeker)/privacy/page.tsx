@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { appBaseUrl } from '@/lib/site';
 import { OperatorNotice, PageSection, StaticPage, InPageLink } from '@/components/content/StaticPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${appBaseUrl()}/privacy` },
   title: 'Privacy Policy | JobBrowser',
   description: 'How JobBrowser uses email addresses, applications, and cookies. CVs are not sold.',
 };
