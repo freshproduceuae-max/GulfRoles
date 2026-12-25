@@ -128,6 +128,15 @@ export async function getJobById(id: string): Promise<PublicJob | null> {
   return row ? toPublicJob(row) : null;
 }
 
+/**
+ * SQL form of the job page's live check. getJobById only returns rows with
+ * deleted_at IS NULL, and the page then shows the job only when isPublicListing
+ * is true (status 'published' and not past expires_at). The sitemap uses this
+ * same condition, so every job URL it lists renders as a live, indexable page.
+ */
+export const LIVE_JOB_SQL =
+  "status = 'published' AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())";
+
 export function isPublicListing(job: PublicJob): boolean {
   if (job.status !== 'published') return false;
   if (!job.expires_at) return true;

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { LIVE_JOB_SQL } from '@/lib/jobs';
 import { readEdgeCache, writeEdgeCache } from '@/lib/edge-cache';
 import { REGION_LIST } from '@/lib/regions';
 import { appBaseUrl } from '@/lib/site';
@@ -31,9 +32,7 @@ async function jobRows(offset: number, limit: number): Promise<Array<{ id: strin
   const jobs = await query<{ id: string; updated_at: string | Date }>(
     `SELECT id, updated_at
      FROM jobs
-     WHERE status = 'published'
-       AND deleted_at IS NULL
-       AND (expires_at IS NULL OR expires_at > NOW())
+     WHERE ${LIVE_JOB_SQL}
      ORDER BY updated_at DESC NULLS LAST, id DESC
      LIMIT $1 OFFSET $2`,
     [limit, offset]
