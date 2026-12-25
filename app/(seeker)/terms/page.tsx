@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { appBaseUrl } from '@/lib/site';
 import { OperatorNotice, PageSection, StaticPage, InPageLink } from '@/components/content/StaticPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${appBaseUrl()}/terms` },
   title: 'Terms of Service | JobBrowser',
   description: 'Terms for using JobBrowser to search jobs, apply, and post a listing.',
 };
