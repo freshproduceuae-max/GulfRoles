@@ -30,7 +30,7 @@ export default function HomeSearch({ regionDb, regionLabel }: { regionDb?: strin
           {regionLabel ? `Jobs in ${regionLabel}` : 'Find your next job'}
         </h1>
         <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-8 sm:mb-12">
-          Real listings from employers and from Careerjet, Jooble, and Adzuna. Applying on a partner site is labeled, and JobBrowser does not sell CVs.
+          Real listings from employers and from Jooble, Remote OK, Himalayas, Remotive, and Jobicy. Applying on a partner site is labeled, and JobBrowser does not sell CVs.
         </p>
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 mb-8">
           <Input

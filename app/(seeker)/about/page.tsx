@@ -15,7 +15,7 @@ export default function AboutPage() {
       <OperatorNotice />
       <PageSection heading="What this site does">
         <p>
-          Seekers can search, save jobs in the browser, and subscribe to a weekly email. Employers can post a job for free after confirming their email. Listings also come from Careerjet, Jooble, and Adzuna when those publisher keys are connected.
+          Seekers can search, save jobs in the browser, and subscribe to a weekly email. Employers can post a job for free after confirming their email. Listings also come from partner job feeds: Jooble, Remote OK, Himalayas, Remotive, and Jobicy.
         </p>
       </PageSection>
       <PageSection heading="Where it covers">

@@ -16,7 +16,7 @@ export default function HelpPage() {
       </PageSection>
       <PageSection heading="Apply">
         <p>
-          Employer posts open an application form on JobBrowser. Partner posts send you to Careerjet, Jooble, or Adzuna after a short notice. If a partner link is missing, the feed for that partner is not connected yet.
+          Employer posts open an application form on JobBrowser. Partner posts send you to Jooble, Remote OK, Himalayas, Remotive, or Jobicy after a short notice. If a partner link is missing, the feed for that partner is not connected yet.
         </p>
       </PageSection>
       <PageSection heading="Alerts">

@@ -15,7 +15,7 @@ export default function TermsPage() {
       <OperatorNotice />
       <PageSection heading="What JobBrowser is">
         <p>
-          JobBrowser is a listing site. It is not the employer, and it does not decide who is hired. A listing can come from an employer who posted it here, or from Careerjet, Jooble, or Adzuna. Partner listings can expire or change on the partner site without notice.
+          JobBrowser is a listing site. It is not the employer, and it does not decide who is hired. A listing can come from an employer who posted it here, or from Jooble, Remote OK, Himalayas, Remotive, or Jobicy. Partner listings can expire or change on the partner site without notice.
         </p>
       </PageSection>
       <PageSection heading="Applying">

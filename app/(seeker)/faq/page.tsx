@@ -11,7 +11,7 @@ export default function FaqPage() {
     <StaticPage title="FAQ" lede="The questions that come up before someone trusts a job site.">
       <PageSection heading="Are these real jobs?">
         <p>
-          Employer posts are submitted by the company. Partner posts are copied from Careerjet, Jooble, or Adzuna, which publish third-party listings. A listing can close before you apply. We drop partner jobs that disappear from the feed.
+          Employer posts are submitted by the company. Partner posts are copied from Jooble, Remote OK, Himalayas, Remotive, or Jobicy, which publish third-party listings. A listing can close before you apply. We drop partner jobs that disappear from the feed.
         </p>
       </PageSection>
       <PageSection heading="Do I need an account?">

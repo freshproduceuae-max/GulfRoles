@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           An application and its CV are deleted 12 months after the application date. You can ask for deletion sooner with the <InPageLink href="/contact?topic=legal-privacy">contact form</InPageLink>. We delete the application record and the file, except where a copy must be kept for a legal claim or a security log.
         </p>
         <p>
-          Applications to Careerjet, Jooble, or Adzuna happen on those sites. We do not receive the CV you submit there. We record that a click left JobBrowser so we can count affiliate referrals.
+          Applications to partner sites such as Jooble, Remote OK, Himalayas, Remotive, and Jobicy happen on those sites. We do not receive the CV you submit there. We record that a click left JobBrowser so we can count affiliate referrals.
         </p>
       </PageSection>
       <PageSection heading="Searchable profiles">

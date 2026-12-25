@@ -14,7 +14,7 @@ export default function SalaryGuidePage() {
     >
       <PageSection heading="What you will see">
         <p>
-          If Careerjet, Jooble, Adzuna, or an employer provides a range, the job page shows that range and its currency. If they do not, the page says the salary was not specified. We do not fill the gap with an estimate presented as fact.
+          If Jooble, Remote OK, Himalayas, Remotive, and Jobicy, or an employer provides a range, the job page shows that range and its currency. If they do not, the page says the salary was not specified. We do not fill the gap with an estimate presented as fact.
         </p>
       </PageSection>
       <PageSection heading="Sorting">
