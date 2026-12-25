@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import type { Job } from '@/lib/validation';
 const SOURCE_LABELS: Record<string, string> = {
   careerjet: 'Careerjet',
@@ -129,7 +128,7 @@ const JobCard: React.FC<JobCardProps> = ({
       "
     >
       {/* Card Content - Clickable */}
-      <Link href={`/jobs/${jobData.id}`} className="flex-1 p-4 sm:p-6 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors duration-200">
+      <a href={`/jobs/${jobData.id}`} className="flex-1 p-4 sm:p-6 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors duration-200">
         <div className="flex flex-col gap-4">
           {/* Header: Company Logo + Title + Company */}
           <div className="flex gap-4">
@@ -222,7 +221,7 @@ const JobCard: React.FC<JobCardProps> = ({
             </p>
           )}
         </div>
-      </Link>
+      </a>
 
       {/* Actions - Not clickable to navigate */}
       <div className="px-4 sm:px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-750">
@@ -234,12 +233,12 @@ const JobCard: React.FC<JobCardProps> = ({
             Apply Now
           </button>
         ) : (
-          <Link
+          <a
             href={`/jobs/${jobData.id}`}
             className="block w-full px-4 py-2 rounded-lg font-medium text-center bg-primary-500 text-white hover:bg-primary-600"
           >
             View job
-          </Link>
+          </a>
         )}
       </div>
     </article>
