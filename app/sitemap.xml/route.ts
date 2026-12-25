@@ -4,7 +4,6 @@ import { LIVE_JOB_SQL } from '@/lib/jobs';
 import { readEdgeCache, writeEdgeCache } from '@/lib/edge-cache';
 import { REGION_LIST } from '@/lib/regions';
 import { appBaseUrl } from '@/lib/site';
-import { loadSitemapHubs } from '@/lib/hub-data';
 import { renderSitemapIndex, renderUrlSet, SITEMAP_PAGE_SIZE, type SitemapUrl } from '@/lib/sitemap-xml';
 
 export const dynamic = 'force-dynamic';
@@ -19,16 +18,6 @@ function xml(body: string): NextResponse {
       'Cache-Control': `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=86400`,
     },
   });
-}
-
-async function hubUrls(base: string, now: Date): Promise<SitemapUrl[]> {
-  try {
-    const hubs = await loadSitemapHubs();
-    return [...hubs.cities, ...hubs.roles].map((link) => ({ loc: `${base}${link.path}`, lastModified: now }));
-  } catch (error) {
-    console.error('Sitemap hub list skipped', error instanceof Error ? error.message : error);
-    return [];
-  }
 }
 
 function staticUrls(base: string, now: Date): SitemapUrl[] {
@@ -65,7 +54,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       if (!Number.isInteger(page) || page < 1) return xml(renderUrlSet([]));
       const rows = await jobRows((page - 1) * SITEMAP_PAGE_SIZE, SITEMAP_PAGE_SIZE);
       const urls = rows.map((job) => ({ loc: `${base}/jobs/${job.id}`, lastModified: new Date(job.updated_at) }));
-      const body = renderUrlSet(page === 1 ? [...staticUrls(base, now), ...(await hubUrls(base, now)), ...urls] : urls);
+      const body = renderUrlSet(page === 1 ? [...staticUrls(base, now), ...urls] : urls);
       await writeEdgeCache(cacheKey, body, CACHE_SECONDS);
       return xml(body);
     }
@@ -75,7 +64,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (!overflow) {
       const body = renderUrlSet([
         ...staticUrls(base, now),
-        ...(await hubUrls(base, now)),
         ...first.map((job) => ({ loc: `${base}/jobs/${job.id}`, lastModified: new Date(job.updated_at) })),
       ]);
       await writeEdgeCache(cacheKey, body, CACHE_SECONDS);
