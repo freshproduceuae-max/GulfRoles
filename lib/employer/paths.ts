@@ -3,6 +3,7 @@ export function isPublicEmployerPath(pathname: string): boolean {
   return (
     pathname === '/employer/login' ||
     pathname === '/employer/register' ||
+    pathname === '/employer/api-docs' ||
     pathname === '/employer/verify' ||
     pathname.startsWith('/employer/verify/')
   );

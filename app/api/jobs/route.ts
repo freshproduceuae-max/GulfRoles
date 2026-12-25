@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchJobs, type SearchFilters } from '@/lib/search';
-import { flagJob } from '@/lib/moderation';
-import { transaction } from '@/lib/db';
+import { createDirectJob } from '@/lib/employer/create-direct-job';
 import { regionFromParam } from '@/lib/regions';
 import { serverErrorResponse } from '@/lib/http';
 import { getEmployerSession } from '@/lib/access';
 import { canRecruit, companyRole } from '@/lib/employer/roles';
-import { toUsd } from '@/lib/ingestion/normalize';
 
 /**
  * GET /api/jobs
@@ -254,80 +252,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const salaryMax = body.salary_max ? Number(body.salary_max) : null;
     const salaryCurrency = body.salary_currency || region.currency;
 
-    // Create job and handle moderation in transaction
-    const result = await transaction(async (client) => {
-      const jobResult = await client.query(
-        `INSERT INTO jobs (
-          title, description, company_id, company_name, location, region, job_type,
-          employer_email, employer_verified, salary_min, salary_max, salary_currency,
-          salary_normalized_usd, source, source_url, benefits, status, posted_at, expires_at,
-          google_jobs_allowed, cpc_tracked, redistributable
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12,
-          $13, 'direct', $14, $15, 'draft', NOW(), NOW() + INTERVAL '30 days',
-          true, false, true
-        )
-        RETURNING id`,
-        [
-          body.title,
-          body.description,
-          session.companyId,
-          body.company_name,
-          body.location,
-          region.db,
-          body.job_type,
-          session.email,
-          session.verified,
-          salaryMin,
-          salaryMax,
-          salaryCurrency,
-          toUsd(salaryMin, salaryMax, salaryCurrency, null),
-          body.source_url || null,
-          body.benefits ? JSON.stringify(body.benefits) : null,
-        ]
-      );
-
-      const jobId = jobResult.rows[0].id;
-
-      // Check for moderation flags
-      const flag = await flagJob({
+    const result = await createDirectJob(
+      {
         title: body.title,
         description: body.description,
-        company_name: body.company_name,
-        employer_verified: session.verified,
-        employer_email: session.email,
-        source_url: body.source_url,
-      });
-
-      let finalStatus = 'published';
-      let flagData = null;
-
-      if (flag) {
-        // Job is flagged - set status to flagged and create flag record
-        finalStatus = 'flagged';
-        flagData = {
-          rule: flag.rule,
-          reason: flag.reason,
-          confidence: flag.confidence,
-        };
-
-        // Create moderation flag record
-        await client.query(
-          `INSERT INTO moderation_flags (job_id, rule_triggered, confidence, status)
-           VALUES ($1, $2, $3, $4)`,
-          [jobId, flag.rule, flag.confidence, 'flagged']
-        );
-      }
-
-      // Update job status
-      await client.query(
-        `UPDATE jobs SET status = $1, updated_at = NOW() WHERE id = $2`,
-        [finalStatus, jobId]
-      );
-
-      return { jobId, status: finalStatus, flag: flagData };
-    });
+        companyName: body.company_name,
+        location: body.location,
+        regionDb: region.db,
+        jobType: body.job_type,
+        salaryMin,
+        salaryMax,
+        salaryCurrency,
+        sourceUrl: body.source_url || null,
+        benefits: body.benefits ?? null,
+      },
+      { companyId: session.companyId, email: session.email, verified: session.verified }
+    );
 
     return NextResponse.json(
       {

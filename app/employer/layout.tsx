@@ -29,6 +29,7 @@ export default async function EmployerLayout({ children }: { children: ReactNode
           <Link href="/employer/team" className="text-gray-900 font-medium">Team</Link>
           <Link href="/employer/templates" className="text-gray-900 font-medium">Email templates</Link>
           <Link href="/employer/post-job" className="text-gray-900 font-medium">Post a job free</Link>
+          <Link href="/employer/api-keys" className="text-gray-900 font-medium">API keys</Link>
           <span className="text-gray-700">{session.companyName}</span>
         </nav>
       ) : null}

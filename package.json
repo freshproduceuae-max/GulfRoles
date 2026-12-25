@@ -12,7 +12,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --experimental-test-module-mocks --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "migrate": "RUN_MIGRATIONS=true tsx scripts/migrate.ts",
     "ingest": "tsx scripts/ingest.ts",
