@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Suspense } from 'react';
 import ModerationQueue from '@/components/admin/ModerationQueue';
 import JobPreviewModal from '@/components/admin/JobPreviewModal';
+import AdminApiKeys from '@/components/admin/AdminApiKeys';
 
 export default function ModerationPage() {
   const { status } = useSession();
@@ -38,6 +39,8 @@ export default function ModerationPage() {
       <Suspense fallback={<div>Loading queue...</div>}>
         <ModerationQueue onJobSelect={setSelectedJobId} />
       </Suspense>
+
+      <AdminApiKeys />
 
       {/* Job Preview Modal */}
       {selectedJobId && (

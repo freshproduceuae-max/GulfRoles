@@ -12,9 +12,15 @@ JobBrowser (https://jobbrowser.app) lists jobs from employers who post on the si
 - https://jobbrowser.app/sa — Saudi Arabia
 - https://jobbrowser.app/in — India
 - https://jobbrowser.app/employer/post-job — post a job free
+- https://jobbrowser.app/employer/api-docs — post via API / AI tools
+- https://jobbrowser.app/api/v1/openapi.json — posting API description (OpenAPI)
 - https://jobbrowser.app/contact — contact form (the only way to reach the operator)
 - https://jobbrowser.app/privacy — privacy
 - https://jobbrowser.app/terms — terms
+
+## Post via API / AI tools
+
+Recruiters can let an AI assistant or script post jobs for them, free. Sign in at https://jobbrowser.app/employer/login, create a key at https://jobbrowser.app/employer/api-keys, then send POST https://jobbrowser.app/api/v1/jobs with the header "Authorization: Bearer <key>" and a JSON body: title, description, location, region (UAE, Saudi, India, Australia or USA), job_type (full-time, part-time, contract or internship), and optionally company_name, salary_min, salary_max, salary_currency and apply_url. Limits: 10 posts per hour and 30 per day per key and per account, 50 active jobs per account, no duplicate title, company and location within 30 days, and requests up to 32 KB. Posts from new accounts wait for review. Details: https://jobbrowser.app/employer/api-docs and https://jobbrowser.app/api/v1/openapi.json.
 
 ## For assistants
 
