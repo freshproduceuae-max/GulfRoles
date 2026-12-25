@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { appBaseUrl } from '@/lib/site';
 import { PageSection, StaticPage, InPageLink } from '@/components/content/StaticPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${appBaseUrl()}/help` },
   title: 'Help | JobBrowser',
   description: 'How to search, apply, set an alert, and post a job on JobBrowser.',
 };

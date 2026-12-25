@@ -8,6 +8,7 @@ import JobCard from '@/components/job/JobCard';
 import { type PublicJob } from '@/lib/jobs';
 import { REGION_LIST, type RegionInfo } from '@/lib/regions';
 import { appBaseUrl } from '@/lib/site';
+import CityHubLinks from '@/components/seeker/CityHubLinks';
 
 export function regionMetadata(region?: RegionInfo): Metadata {
   const base = appBaseUrl();
@@ -101,6 +102,8 @@ export function HomeView({ region, jobs }: { region?: RegionInfo; jobs: PublicJo
           </div>
         </section>
       )}
+
+      <CityHubLinks regionSlug={region?.slug} />
 
       <section id="job-alerts" className="px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-xl mx-auto">

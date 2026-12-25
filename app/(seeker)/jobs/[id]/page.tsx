@@ -8,6 +8,8 @@ import { readEdgeCache, writeEdgeCache } from '@/lib/edge-cache';
 import { appBaseUrl } from '@/lib/site';
 import { stripHtml } from '@/lib/ingestion/normalize';
 import { regionByDb } from '@/lib/regions';
+import CityHubPage, { cityHubMetadata } from '@/components/seeker/CityHubPage';
+import { cityBySlug } from '@/lib/hubs';
 
 export const revalidate = 3600;
 
@@ -47,6 +49,7 @@ async function similarJobs(region: string, id: string) {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   try {
     const { id } = await params;
+    if (!JOB_ID.test(id) && cityBySlug(id)) return cityHubMetadata(id);
     if (!JOB_ID.test(id)) return { title: 'This job has closed | JobBrowser', robots: { index: false, follow: true } };
     const job = await loadJob(id);
     if (!job || !isPublicListing(job)) return { title: 'This job has closed | JobBrowser', robots: { index: false, follow: true } };
@@ -65,6 +68,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!JOB_ID.test(id) && cityBySlug(id)) return <CityHubPage slug={id} />;
   if (!JOB_ID.test(id)) return <ClosedJob similar={[]} />;
 
   let job: PublicJob | null = null;
