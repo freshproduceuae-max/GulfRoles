@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { appBaseUrl } from '@/lib/site';
 import { OperatorNotice, PageSection, StaticPage, InPageLink } from '@/components/content/StaticPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${appBaseUrl()}/about` },
   title: 'About JobBrowser',
   description: 'JobBrowser is a job aggregator for the UAE, Saudi Arabia, India, Australia, and the United States.',
 };
