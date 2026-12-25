@@ -2,13 +2,16 @@
 // @ts-ignore `.open-next/worker.js` exists only after `opennextjs-cloudflare build`.
 import { default as handler } from '../.open-next/worker.js';
 import { cronRequestPath } from '../lib/cron/routes';
+import { withPageCache } from '../lib/worker-page-cache';
 
 interface CronEnv {
   CRON_SECRET?: string;
 }
 
 export default {
-  fetch: handler.fetch,
+  // Anonymous public pages are served from the edge cache before Next.js runs.
+  fetch: (request: Request, env: unknown, ctx: { waitUntil: (promise: Promise<unknown>) => void }) =>
+    withPageCache(request, env, ctx, (req, e, c) => handler.fetch(req, e, c)),
 
   async scheduled(event: { cron: string }, env: CronEnv, ctx: { waitUntil: (promise: Promise<unknown>) => void }) {
     const path = cronRequestPath(event.cron);

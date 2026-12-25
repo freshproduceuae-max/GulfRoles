@@ -14,8 +14,10 @@ export interface JobPostingInput {
   salaryMin?: number | null;
   salaryMax?: number | null;
   salaryCurrency?: string | null;
-  /** Only set when the source says the figure is annual or monthly. */
-  salaryUnit?: 'YEAR' | 'MONTH' | null;
+  /** Set when the source says the figure is annual or monthly. */
+  salaryUnit?: 'YEAR' | 'MONTH' | 'HOUR' | 'DAY' | 'WEEK' | null;
+  /** Job text, used only to read the salary period (for example "per month" or "/hr"). */
+  salaryText?: string | null;
   directApply: boolean;
   url: string;
   source?: string | null;
@@ -28,6 +30,47 @@ const EMPLOYMENT: Record<string, string> = {
   contract: 'CONTRACTOR',
   internship: 'INTERN',
 };
+
+const COUNTRY_NAMES: Array<[RegExp, string]> = [
+  [/\b(united arab emirates|uae|dubai|abu dhabi|sharjah)\b/i, 'AE'],
+  [/\b(saudi arabia|saudi|ksa|riyadh|jeddah)\b/i, 'SA'],
+  [/\b(india|bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune)\b/i, 'IN'],
+  [/\b(australia|sydney|melbourne|brisbane|perth)\b/i, 'AU'],
+  [/\b(united states|usa|u\.s\.|us)\b/i, 'US'],
+  [/\b(qatar|doha)\b/i, 'QA'],
+  [/\b(kuwait)\b/i, 'KW'],
+  [/\b(oman|muscat)\b/i, 'OM'],
+  [/\b(bahrain|manama)\b/i, 'BH'],
+  [/\b(united kingdom|uk|london)\b/i, 'GB'],
+  [/\b(canada|toronto|vancouver)\b/i, 'CA'],
+];
+
+function countryFromText(text: string | null | undefined): string | null {
+  if (!text) return null;
+  for (const [pattern, code] of COUNTRY_NAMES) if (pattern.test(text)) return code;
+  return null;
+}
+
+function isRemote(job: JobPostingInput): boolean {
+  return /^remote$/i.test(job.region.trim()) || /\b(remote|worldwide|anywhere|work from home)\b/i.test(job.location || '');
+}
+
+/** Reads the pay period from job text. Returns null when the text does not say. */
+export function salaryPeriodFromText(text: string | null | undefined): 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' | null {
+  if (!text) return null;
+  if (/(\/|per |an |a )\s*(hr|hour)\b|hourly/i.test(text)) return 'HOUR';
+  if (/(\/|per |a )\s*day\b|daily rate/i.test(text)) return 'DAY';
+  if (/(\/|per |a )\s*(wk|week)\b|weekly/i.test(text)) return 'WEEK';
+  if (/per month|monthly|\/\s*month|a month|\/\s*mo\b|\/\s*mos\b/i.test(text)) return 'MONTH';
+  if (/per annum|per year|annual|yearly|\/\s*(year|yr)\b|a year|p\.a\b/i.test(text)) return 'YEAR';
+  return null;
+}
+
+function clean(value: string | null | undefined): string | null {
+  const trimmed = (value || '').trim();
+  if (!trimmed || /^(remote|worldwide|anywhere|n\/?a|unknown|null)$/i.test(trimmed)) return null;
+  return trimmed;
+}
 
 function isoDate(value: string | Date): string {
   const date = value instanceof Date ? value : new Date(value);
@@ -49,14 +92,7 @@ export function buildJobPostingJsonLd(job: JobPostingInput): Record<string, unkn
       '@type': 'Organization',
       name: job.companyName,
     },
-    jobLocation: {
-      '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: job.location,
-        addressCountry: region?.country || job.region,
-      },
-    },
+    ...locationFields(job, region?.country || null),
     identifier: {
       '@type': 'PropertyValue',
       name: 'JobBrowser',
@@ -75,15 +111,20 @@ export function buildJobPostingJsonLd(job: JobPostingInput): Record<string, unkn
     payload.employmentType = employmentType;
   }
 
-  if ((job.salaryMin || job.salaryMax) && job.salaryUnit) {
+  const salaryMin = Number(job.salaryMin) || null;
+  const salaryMax = Number(job.salaryMax) || null;
+  if (salaryMin || salaryMax) {
+    // The database does not store the pay period, so read it from the job text.
+    // When the text does not say, YEAR is the schema default (sources treat unlabelled pay as annual).
+    const unitText = job.salaryUnit || salaryPeriodFromText(job.salaryText || job.description) || 'YEAR';
     const value: Record<string, unknown> = {
       '@type': 'QuantitativeValue',
-      unitText: job.salaryUnit,
+      unitText,
     };
-    if (job.salaryMin) value.minValue = job.salaryMin;
-    if (job.salaryMax) value.maxValue = job.salaryMax;
-    if (!job.salaryMin && job.salaryMax) value.value = job.salaryMax;
-    if (job.salaryMin && !job.salaryMax) value.value = job.salaryMin;
+    if (salaryMin) value.minValue = salaryMin;
+    if (salaryMax) value.maxValue = salaryMax;
+    if (!salaryMin && salaryMax) value.value = salaryMax;
+    if (salaryMin && !salaryMax) value.value = salaryMin;
     payload.baseSalary = {
       '@type': 'MonetaryAmount',
       currency: job.salaryCurrency || region?.currency || 'USD',
@@ -92,6 +133,38 @@ export function buildJobPostingJsonLd(job: JobPostingInput): Record<string, unkn
   }
 
   return payload;
+}
+
+
+function locationFields(job: JobPostingInput, regionCountry: string | null): Record<string, unknown> {
+  const localityRaw = (job.location || '').trim();
+  if (isRemote(job)) {
+    const fields: Record<string, unknown> = { jobLocationType: 'TELECOMMUTE' };
+    // Only name the countries applicants may live in when the listing says so.
+    const country = regionCountry || countryFromText(localityRaw);
+    if (country) {
+      fields.applicantLocationRequirements = { '@type': 'Country', name: country };
+    }
+    return fields;
+  }
+
+  const address: Record<string, unknown> = { '@type': 'PostalAddress' };
+  const parts = localityRaw.split(',').map((part) => part.trim()).filter(Boolean);
+  const locality = clean(parts[0]) || clean(localityRaw);
+  if (locality) address.addressLocality = locality;
+  // "City, Region" or "City, Region, Country": the middle part is the region.
+  if (parts.length >= 3) {
+    const regionPart = clean(parts[1]);
+    if (regionPart) address.addressRegion = regionPart;
+  } else if (parts.length === 2 && !countryFromText(parts[1])) {
+    const regionPart = clean(parts[1]);
+    if (regionPart) address.addressRegion = regionPart;
+  } else if (parts.length === 2 && /^[A-Z]{2}$/.test(parts[1]) && !countryFromText(parts[1])) {
+    address.addressRegion = parts[1];
+  }
+  const country = regionCountry || countryFromText(localityRaw);
+  if (country) address.addressCountry = country;
+  return { jobLocation: { '@type': 'Place', address } };
 }
 
 /** Safe to drop into a script tag. */
