@@ -128,7 +128,7 @@ const JobCard: React.FC<JobCardProps> = ({
       "
     >
       {/* Card Content - Clickable */}
-      <a href={`/jobs/${jobData.id}`} className="flex-1 p-4 sm:p-6 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors duration-200">
+      <a href={`/jobs/${jobData.id}`} className="flex-1 p-4 sm:p-6 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
         <div className="flex flex-col gap-4">
           {/* Header: Company Logo + Title + Company */}
           <div className="flex gap-4">
@@ -224,7 +224,7 @@ const JobCard: React.FC<JobCardProps> = ({
       </a>
 
       {/* Actions - Not clickable to navigate */}
-      <div className="px-4 sm:px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-750">
+      <div className="px-4 sm:px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
         {onApplyClick ? (
           <button
             onClick={onApplyClick}
