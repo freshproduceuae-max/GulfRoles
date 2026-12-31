@@ -34,9 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
           },
         }
       : { index: false, follow: false },
-    alternates: {
-      canonical: '/',
-    },
     openGraph: {
       type: 'website',
       locale: 'en_US',

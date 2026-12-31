@@ -4,6 +4,9 @@ import { OperatorNotice, PageSection, StaticPage, InPageLink } from '@/component
 export const metadata: Metadata = {
   title: 'Terms of Service | JobBrowser',
   description: 'Terms for using JobBrowser to search jobs, apply, and post a listing.',
+  alternates: {
+    canonical: '/terms',
+  },
 };
 
 export default function TermsPage() {

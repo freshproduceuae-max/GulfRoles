@@ -4,6 +4,9 @@ import { PageSection, StaticPage } from '@/components/content/StaticPage';
 export const metadata: Metadata = {
   title: 'Salary notes | JobBrowser',
   description: 'How JobBrowser shows salary figures.',
+  alternates: {
+    canonical: '/salary-guide',
+  },
 };
 
 export default function SalaryGuidePage() {

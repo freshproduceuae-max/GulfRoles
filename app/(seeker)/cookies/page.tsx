@@ -4,6 +4,9 @@ import { PageSection, StaticPage } from '@/components/content/StaticPage';
 export const metadata: Metadata = {
   title: 'Cookies | JobBrowser',
   description: 'Cookies used by JobBrowser.',
+  alternates: {
+    canonical: '/cookies',
+  },
 };
 
 export default function CookiesPage() {

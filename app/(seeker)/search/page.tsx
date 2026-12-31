@@ -1,7 +1,17 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import SearchPageClient from './search-client';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Search Jobs | JobBrowser',
+  description:
+    'Search and filter live job openings across the UAE, Saudi Arabia, India, Australia, and the United States.',
+  alternates: {
+    canonical: '/search',
+  },
+};
 
 function SearchPageFallback() {
   return (

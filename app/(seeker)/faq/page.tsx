@@ -4,6 +4,9 @@ import { PageSection, StaticPage } from '@/components/content/StaticPage';
 export const metadata: Metadata = {
   title: 'FAQ | JobBrowser',
   description: 'Common questions about JobBrowser listings, alerts, and applications.',
+  alternates: {
+    canonical: '/faq',
+  },
 };
 
 export default function FaqPage() {

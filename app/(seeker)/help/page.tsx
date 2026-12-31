@@ -4,6 +4,9 @@ import { PageSection, StaticPage, InPageLink } from '@/components/content/Static
 export const metadata: Metadata = {
   title: 'Help | JobBrowser',
   description: 'How to search, apply, set an alert, and post a job on JobBrowser.',
+  alternates: {
+    canonical: '/help',
+  },
 };
 
 export default function HelpPage() {
