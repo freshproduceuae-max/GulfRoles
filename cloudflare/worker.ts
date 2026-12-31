@@ -12,15 +12,16 @@ interface CronEnv {
 }
 
 export default {
-  // Anonymous public pages are served from the edge cache before Next.js runs.
-  // On a miss, public job pages use the lightweight renderer to stay under the CPU limit.
+  // Anonymous public pages and read-only public API endpoints are served from the edge cache
+  // before Next.js runs. AdSense head injection runs inside the miss handler so cache HITs
+  // return directly without reading/parsing HTML bodies on every request.
   fetch: (request: Request, env: unknown, ctx: { waitUntil: (promise: Promise<unknown>) => void }) =>
-    // Runs after the edge cache so cached pages also carry the AdSense tag in <head>.
     withPageCache(request, env, ctx, async (req, e, c) => {
       // Uncached public job pages are built as plain HTML; anything else goes to Next.js.
       const lite = isCacheableRequest(req) ? await renderLiteJobPage(req, c).catch(() => null) : null;
-      return lite ?? handler.fetch(req, e, c);
-    }).then(withAdSenseHead),
+      const response = lite ?? (await handler.fetch(req, e, c));
+      return withAdSenseHead(response);
+    }),
 
   async scheduled(event: { cron: string }, env: CronEnv, ctx: { waitUntil: (promise: Promise<unknown>) => void }) {
     const path = cronRequestPath(event.cron);

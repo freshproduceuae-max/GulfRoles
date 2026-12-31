@@ -179,7 +179,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const result = await searchJobs(filters);
 
     // Return results
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json(result, {
+      status: 200,
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      },
+    });
   } catch (error) {
     return serverErrorResponse(error, 'Failed to search jobs');
   }
