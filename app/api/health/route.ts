@@ -8,7 +8,13 @@ export async function GET() {
     // Return appropriate HTTP status code
     const statusCode = result.status === 'ok' ? 200 : 503;
 
-    return NextResponse.json(result, { status: statusCode });
+    return NextResponse.json(result, {
+      status: statusCode,
+      headers:
+        statusCode === 200
+          ? { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300' }
+          : { 'Cache-Control': 'no-store' },
+    });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
 
@@ -18,7 +24,7 @@ export async function GET() {
         database: 'disconnected',
         error: errorMessage,
       },
-      { status: 503 }
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }

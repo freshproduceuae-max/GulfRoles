@@ -1,7 +1,7 @@
 /**
- * Full-page cache at the Worker edge (Cloudflare Cache API, free plan).
+ * Full-page and public-API cache at the Worker edge (Cloudflare Cache API, free plan).
  * A HIT is served straight from caches.default, so Next.js SSR and Neon are skipped.
- * Only anonymous GET requests for public listing pages are cached.
+ * Only anonymous GET requests for public pages and public read-only API endpoints are cached.
  */
 
 export interface EdgeCacheLike {
@@ -16,17 +16,37 @@ interface Ctx {
 type NextFetch = (request: Request, env: unknown, ctx: Ctx) => Promise<Response>;
 
 const REGION_PATHS = new Set(['/ae', '/sa', '/in', '/au', '/us']);
-const SHORT_TTL_PATHS = new Set(['/', '/search']);
+const LISTING_PATHS = new Set(['/', '/search']);
+const STATIC_INFO_PATHS = new Set([
+  '/about',
+  '/privacy',
+  '/terms',
+  '/cookies',
+  '/faq',
+  '/help',
+  '/blog',
+  '/careers',
+  '/salary-guide',
+  '/contact',
+]);
 const JOB_PATH = /^\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i;
-const BYPASS_PREFIXES = ['/api/', '/admin', '/employer', '/auth', '/contact', '/login', '/dashboard', '/post-job', '/_next/'];
+const PUBLIC_API_JOB_PATH = /^\/api\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i;
+const BYPASS_PREFIXES = ['/admin', '/employer', '/auth', '/login', '/dashboard', '/post-job', '/_next/'];
 const SESSION_COOKIE = /(^|;\s*)(__Secure-|__Host-)?(next-auth|authjs)[^=]*=|session/i;
 
-/** Seconds a page may be served from the edge cache, or null when the path is not cacheable. */
+/** Seconds a response may be served from the edge cache, or null when the path is not cacheable. */
 export function cacheTtlFor(pathname: string): number | null {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (BYPASS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null;
-  if (path === '/sitemap.xml' || JOB_PATH.test(pathname)) return 1800;
-  if (SHORT_TTL_PATHS.has(path) || REGION_PATHS.has(path) || path === '/robots.txt') return 300;
+  // Public read-only API endpoints (all other /api/* routes bypass the cache).
+  if (path === '/api/jobs' || path === '/api/health') return 300;
+  if (PUBLIC_API_JOB_PATH.test(pathname)) return 900;
+  if (pathname.startsWith('/api/')) return null;
+
+  if (path === '/sitemap.xml' || path === '/robots.txt' || JOB_PATH.test(pathname) || STATIC_INFO_PATHS.has(path)) {
+    return 3600;
+  }
+  if (LISTING_PATHS.has(path) || REGION_PATHS.has(path)) return 900;
   return null;
 }
 
@@ -83,7 +103,7 @@ export async function withPageCache(
   const ttl = cacheTtlFor(new URL(request.url).pathname) ?? 300;
   if (response.status === 200 && !response.headers.has('set-cookie')) {
     const stored = new Response(response.clone().body, response);
-    stored.headers.set('Cache-Control', `public, s-maxage=${ttl}`);
+    stored.headers.set('Cache-Control', `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}`);
     stored.headers.delete('x-jb-cache');
     try {
       ctx.waitUntil(cache.put(key, stored).catch(() => undefined));
