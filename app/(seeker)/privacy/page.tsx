@@ -4,6 +4,9 @@ import { OperatorNotice, PageSection, StaticPage, InPageLink } from '@/component
 export const metadata: Metadata = {
   title: 'Privacy Policy | JobBrowser',
   description: 'How JobBrowser uses email addresses, applications, and cookies. CVs are not sold.',
+  alternates: {
+    canonical: '/privacy',
+  },
 };
 
 export default function PrivacyPage() {

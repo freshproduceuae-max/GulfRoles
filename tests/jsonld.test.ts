@@ -99,3 +99,27 @@ test('City and region are split, and unknown address parts are left out', () => 
   const address = (payload!.jobLocation as { address: Record<string, string> }).address;
   assert.deepEqual(address, { '@type': 'PostalAddress', addressLocality: 'Austin', addressRegion: 'TX', addressCountry: 'US' });
 });
+
+test('Known cities infer addressRegion and missing validThrough defaults to 30 days', () => {
+  const payload = buildJobPostingJsonLd({
+    id: 'job-5',
+    title: 'Project Manager',
+    description: 'Manage projects',
+    companyName: 'Gulf Co',
+    location: 'Dubai',
+    region: 'UAE',
+    datePosted: '2026-12-01T00:00:00.000Z',
+    source: 'direct',
+    directApply: true,
+    url: 'https://jobbrowser.app/jobs/job-5',
+  });
+  assert.ok(payload);
+  assert.equal(payload.validThrough, '2026-12-31T00:00:00.000Z');
+  const address = (payload.jobLocation as { address: Record<string, string> }).address;
+  assert.deepEqual(address, {
+    '@type': 'PostalAddress',
+    addressLocality: 'Dubai',
+    addressRegion: 'Dubai',
+    addressCountry: 'AE',
+  });
+});

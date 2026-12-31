@@ -4,6 +4,9 @@ import { OperatorNotice, PageSection, StaticPage, InPageLink } from '@/component
 export const metadata: Metadata = {
   title: 'About JobBrowser',
   description: 'JobBrowser is a job aggregator for the UAE, Saudi Arabia, India, Australia, and the United States.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 export default function AboutPage() {

@@ -4,6 +4,9 @@ import { PageSection, StaticPage, InPageLink } from '@/components/content/Static
 export const metadata: Metadata = {
   title: 'Careers | JobBrowser',
   description: 'JobBrowser is a small operation and is not hiring through this page.',
+  alternates: {
+    canonical: '/careers',
+  },
 };
 
 export default function CareersPage() {

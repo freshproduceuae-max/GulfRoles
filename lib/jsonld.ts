@@ -45,6 +45,49 @@ const COUNTRY_NAMES: Array<[RegExp, string]> = [
   [/\b(canada|toronto|vancouver)\b/i, 'CA'],
 ];
 
+const CITY_REGIONS: Array<[RegExp, string]> = [
+  [/^dubai$/i, 'Dubai'],
+  [/^abu dhabi$/i, 'Abu Dhabi'],
+  [/^sharjah$/i, 'Sharjah'],
+  [/^ajman$/i, 'Ajman'],
+  [/^riyadh$/i, 'Riyadh'],
+  [/^jeddah$/i, 'Makkah'],
+  [/^dammam$/i, 'Eastern Province'],
+  [/^(bengaluru|bangalore)$/i, 'Karnataka'],
+  [/^mumbai$/i, 'Maharashtra'],
+  [/^pune$/i, 'Maharashtra'],
+  [/^(new delhi|delhi)$/i, 'Delhi'],
+  [/^hyderabad$/i, 'Telangana'],
+  [/^chennai$/i, 'Tamil Nadu'],
+  [/^kolkata$/i, 'West Bengal'],
+  [/^gurugram|gurgaon$/i, 'Haryana'],
+  [/^noida$/i, 'Uttar Pradesh'],
+  [/^sydney$/i, 'NSW'],
+  [/^melbourne$/i, 'VIC'],
+  [/^brisbane$/i, 'QLD'],
+  [/^perth$/i, 'WA'],
+  [/^adelaide$/i, 'SA'],
+  [/^new york$/i, 'NY'],
+  [/^san francisco$/i, 'CA'],
+  [/^los angeles$/i, 'CA'],
+  [/^seattle$/i, 'WA'],
+  [/^chicago$/i, 'IL'],
+  [/^boston$/i, 'MA'],
+  [/^doha$/i, 'Doha'],
+  [/^muscat$/i, 'Muscat'],
+  [/^manama$/i, 'Capital'],
+  [/^kuwait city$/i, 'Al Asimah'],
+];
+
+function regionFromCity(city: string | null | undefined): string | null {
+  if (!city) return null;
+  const trimmed = city.trim();
+  for (const [pattern, region] of CITY_REGIONS) if (pattern.test(trimmed)) return region;
+  return null;
+}
+
+const DEFAULT_VALID_DAYS = 30;
+
 function countryFromText(text: string | null | undefined): string | null {
   if (!text) return null;
   for (const [pattern, code] of COUNTRY_NAMES) if (pattern.test(text)) return code;
@@ -104,6 +147,10 @@ export function buildJobPostingJsonLd(job: JobPostingInput): Record<string, unkn
 
   if (job.validThrough) {
     payload.validThrough = isoDate(job.validThrough);
+  } else {
+    const posted = new Date(isoDate(job.datePosted));
+    const fallback = new Date(posted.getTime() + DEFAULT_VALID_DAYS * 24 * 60 * 60 * 1000);
+    payload.validThrough = fallback.toISOString();
   }
 
   const employmentType = job.employmentType ? EMPLOYMENT[job.employmentType] : undefined;
@@ -164,6 +211,10 @@ function locationFields(job: JobPostingInput, regionCountry: string | null): Rec
   }
   const country = regionCountry || countryFromText(localityRaw);
   if (country) address.addressCountry = country;
+  if (!address.addressRegion && locality) {
+    const inferredRegion = regionFromCity(locality);
+    if (inferredRegion) address.addressRegion = inferredRegion;
+  }
   return { jobLocation: { '@type': 'Place', address } };
 }
 

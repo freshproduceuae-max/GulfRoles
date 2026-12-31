@@ -4,6 +4,9 @@ import { PageSection, StaticPage } from '@/components/content/StaticPage';
 export const metadata: Metadata = {
   title: 'Blog | JobBrowser',
   description: 'JobBrowser does not publish placeholder articles.',
+  alternates: {
+    canonical: '/blog',
+  },
 };
 
 export default function BlogPage() {

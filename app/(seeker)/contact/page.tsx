@@ -6,6 +6,9 @@ import { isContactTopic, type ContactTopic } from '@/lib/contact';
 export const metadata: Metadata = {
   title: 'Contact | JobBrowser',
   description: 'Contact the operator of JobBrowser through the site form.',
+  alternates: {
+    canonical: '/contact',
+  },
 };
 
 export default async function ContactPage({
